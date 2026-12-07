@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+kcm/build/
+build/
+# Modellen worden door install.sh gedownload en gecontroleerd (sha256).
+# Het herkenningsmodel (InsightFace) mag niet vrij verspreid worden.
+models/

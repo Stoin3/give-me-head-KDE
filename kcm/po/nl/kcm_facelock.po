@@ -1,0 +1,393 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: kcm_facelock\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "The Face Lock background service is not responding."
+msgstr "De achtergronddienst van gezichtsvergrendeling reageert niet."
+
+msgid "This is not possible while the screen is faded or locked."
+msgstr "Dit kan niet terwijl het scherm vervaagd of vergrendeld is."
+
+msgid "This face no longer exists."
+msgstr "Dit gezicht bestaat niet meer."
+
+msgid "Faces cannot be scanned while the screen is faded or locked."
+msgstr "Je kunt geen gezicht inscannen terwijl het scherm vervaagd of vergrendeld is."
+
+msgid "The camera preview could not be opened."
+msgstr "Het camerabeeld kon niet worden geopend."
+
+msgid "The connection to the background service was lost."
+msgstr "De verbinding met de achtergronddienst is verbroken."
+
+msgid "The background service stopped the scan."
+msgstr "De achtergronddienst heeft het inscannen beëindigd."
+
+msgid "Starting the camera…"
+msgstr "Camera wordt gestart…"
+
+msgid "Position your face in the circle"
+msgstr "Plaats je gezicht in de cirkel"
+
+msgid "Move a little closer"
+msgstr "Kom wat dichterbij"
+
+msgid "Move back a little"
+msgstr "Ga iets verder weg"
+
+msgid "Keep your face in the middle"
+msgstr "Houd je gezicht in het midden"
+
+msgid "Too dark: add more light on your face"
+msgstr "Te donker: zorg voor meer licht op je gezicht"
+
+msgid "Make sure only you are in view"
+msgstr "Zorg dat alleen jij in beeld bent"
+
+msgid "Hold your head still for a moment…"
+msgstr "Houd je hoofd even stil…"
+
+msgid "Slowly move your head in a circle"
+msgstr "Beweeg je hoofd langzaam in een cirkel"
+
+msgid "Now look straight at the camera for a moment"
+msgstr "Kijk nu even recht in de camera"
+
+msgid "Almost there…"
+msgstr "Nog een klein stukje…"
+
+msgid "One more circle, a little slower"
+msgstr "Nog één rondje, iets langzamer"
+
+msgid "Saving…"
+msgstr "Bezig met opslaan…"
+
+msgid "The camera could not be opened. Is another app using it?"
+msgstr "De camera kan niet worden geopend. Wordt hij door een andere app gebruikt?"
+
+msgid "The camera image was lost."
+msgstr "Het camerabeeld viel weg."
+
+msgid "Not enough clear images were captured. Try again with more light and only you in view."
+msgstr "Er zijn te weinig duidelijke beelden gelukt. Probeer het opnieuw met meer licht en alleen jij in beeld."
+
+msgid "This does not look like “%1”. Add it as a new face instead."
+msgstr "Dit lijkt niet op “%1”. Voeg het toe als nieuw gezicht."
+
+msgid "Scanning took too long."
+msgstr "Het inscannen duurde te lang."
+
+msgid "Something went wrong."
+msgstr "Er ging iets mis."
+
+msgid "Improve “%1”"
+msgstr "“%1” verbeteren"
+
+msgid "Add Face"
+msgstr "Gezicht toevoegen"
+
+msgid "Scan Your Face Again"
+msgstr "Scan je gezicht nog een keer"
+
+msgid "Set Up Your Face"
+msgstr "Stel je gezicht in"
+
+msgid "Almost Done"
+msgstr "Bijna klaar"
+
+msgid "Move Your Head Slowly in a Circle"
+msgstr "Beweeg je hoofd langzaam in een cirkel"
+
+msgid "Recognition Improved"
+msgstr "Herkenning verbeterd"
+
+msgid "Face Set Up"
+msgstr "Gezicht ingesteld"
+
+msgid "That Did Not Work"
+msgstr "Dat lukte niet"
+
+msgid "For example with your glasses on, or in the light you often work in. The new images are added to “%1”."
+msgstr "Bijvoorbeeld met je bril op, of in het licht waarin je vaak werkt. De nieuwe beelden komen bij “%1”."
+
+msgid "Sit in front of the screen with your face well lit. Look at the camera, then slowly move your head around until the ring is full."
+msgstr "Ga voor het scherm zitten, met je gezicht goed verlicht. Kijk naar de camera en beweeg daarna je hoofd langzaam rond tot de ring vol is."
+
+msgid "%1 new sample added."
+msgid_plural "%1 new samples added."
+msgstr[0] "%1 nieuwe opname toegevoegd."
+msgstr[1] "%1 nieuwe opnamen toegevoegd."
+
+msgid "Your screen now locks when you walk away."
+msgstr "Je scherm wordt nu vergrendeld als je wegloopt."
+
+msgid "Name:"
+msgstr "Naam:"
+
+msgid "Start"
+msgstr "Beginnen"
+
+msgid "Finish Now"
+msgstr "Zo afronden"
+
+msgid "Save with the images captured so far. A full ring gives better recognition."
+msgstr "Opslaan met de beelden die er al zijn. Een volle ring geeft een betere herkenning."
+
+msgid "Try Again"
+msgstr "Opnieuw proberen"
+
+msgid "Done"
+msgstr "Klaar"
+
+msgid "Cancel"
+msgstr "Annuleren"
+
+msgid "Face Lock is paused while scanning. Only cropped faces of 112×112 pixels are stored, on this computer."
+msgstr "Tijdens het inscannen staat de vergrendeling even uit. Alleen uitgesneden gezichten van 112×112 pixels worden opgeslagen, op deze computer."
+
+msgid "%1 sample"
+msgid_plural "%1 samples"
+msgstr[0] "%1 opname"
+msgstr[1] "%1 opnamen"
+
+msgctxt "number of samples · date added"
+msgid "%1 · added %2"
+msgstr "%1 · toegevoegd op %2"
+
+msgctxt "@action:button improve recognition of this face"
+msgid "Improve"
+msgstr "Verbeteren"
+
+msgid "Scan again, for example with glasses or in different light"
+msgstr "Opnieuw inscannen, bijvoorbeeld met bril of in ander licht"
+
+msgid "Rename"
+msgstr "Naam wijzigen"
+
+msgid "Remove"
+msgstr "Verwijderen"
+
+msgctxt "Face Lock status"
+msgid "Off"
+msgstr "Uit"
+
+msgctxt "Face Lock status"
+msgid "Connecting…"
+msgstr "Bezig met verbinden…"
+
+msgctxt "Face Lock status"
+msgid "Not reachable"
+msgstr "Niet bereikbaar"
+
+msgctxt "Face Lock status"
+msgid "Active: you are recognized"
+msgstr "Actief: je wordt herkend"
+
+msgid "Stay unlocked while you are in view"
+msgstr "Ontgrendeld blijven zolang je in beeld bent"
+
+msgid "Looking away, looking down or leaning out of view does not count as gone, as long as your head or body stays where you were. Someone else looking at the screen still locks it."
+msgstr "Wegkijken, omlaag kijken of even opzij leunen telt niet als weg, zolang je hoofd of lichaam op je plek blijft. Kijkt iemand anders naar het scherm, dan lockt hij nog steeds."
+
+msgctxt "Face Lock status"
+msgid "Active: you are in view, face not visible"
+msgstr "Actief: je bent in beeld, gezicht niet zichtbaar"
+
+msgctxt "Face Lock status"
+msgid "Active: nobody in view"
+msgstr "Actief: niemand in beeld"
+
+msgctxt "Face Lock status"
+msgid "Active: unknown face in view"
+msgstr "Actief: onbekend gezicht in beeld"
+
+msgctxt "Face Lock status"
+msgid "Screen faded"
+msgstr "Scherm vervaagd"
+
+msgctxt "Face Lock status"
+msgid "Screen locked, camera off"
+msgstr "Scherm vergrendeld, camera uit"
+
+msgctxt "Face Lock status"
+msgid "Paused, camera off"
+msgstr "Gepauzeerd, camera uit"
+
+msgctxt "Face Lock status"
+msgid "Waiting for the camera"
+msgstr "Wacht op de camera"
+
+msgctxt "Face Lock status"
+msgid "No face set up yet"
+msgstr "Nog geen gezicht ingesteld"
+
+msgctxt "Face Lock status"
+msgid "Scanning a face"
+msgstr "Gezicht wordt ingescand"
+
+msgctxt "Face Lock status"
+msgid "Starting…"
+msgstr "Bezig met starten…"
+
+msgctxt "Face Lock status"
+msgid "Active"
+msgstr "Actief"
+
+msgid "Face Lock"
+msgstr "Gezichtsvergrendeling"
+
+msgid "Resume"
+msgstr "Hervatten"
+
+msgid "Pause"
+msgstr "Pauzeren"
+
+msgid "Check again whether you are at the computer"
+msgstr "Weer controleren of je achter de computer zit"
+
+msgid "Stop checking for now and release the camera, for example for a video call. Stays paused until you resume or restart."
+msgstr "Tijdelijk niet controleren en de camera vrijgeven, bijvoorbeeld voor een videogesprek. Blijft zo tot je hervat of opnieuw opstart."
+
+msgid "Enable Face Lock"
+msgstr "Gezichtsvergrendeling inschakelen"
+
+msgid "Face %1"
+msgstr "Gezicht %1"
+
+msgid "The Face Lock background service is not reachable."
+msgstr "De achtergronddienst van gezichtsvergrendeling is niet bereikbaar."
+
+msgid "Set up your face to start using Face Lock."
+msgstr "Stel je gezicht in om gezichtsvergrendeling te gebruiken."
+
+msgid "Add Face…"
+msgstr "Gezicht toevoegen…"
+
+msgid "Another app is using the camera. Face Lock waits until it is free again."
+msgstr "Een andere app gebruikt de camera. Gezichtsvergrendeling wacht tot hij weer vrij is."
+
+msgid "Faces"
+msgstr "Gezichten"
+
+msgid "Recognized:"
+msgstr "Herkend:"
+
+msgid "Add Another Face…"
+msgstr "Ander gezicht toevoegen…"
+
+msgid "Do you sometimes wear glasses, or often work in different light? Choose Improve and scan your face again in that situation."
+msgstr "Draag je soms een bril, of werk je vaak in ander licht? Kies dan Verbeteren en scan je gezicht nog eens in die situatie."
+
+msgid "When You Walk Away"
+msgstr "Als je wegloopt"
+
+msgid "After:"
+msgstr "Na:"
+
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 seconde"
+msgstr[1] "%1 seconden"
+
+msgid "without your face in view"
+msgstr "zonder dat je gezicht in beeld is"
+
+msgid "Then:"
+msgstr "Dan:"
+
+msgid "Lock the screen immediately"
+msgstr "Scherm meteen vergrendelen"
+
+msgid "Fade the screen first, then lock"
+msgstr "Eerst vervagen, daarna vergrendelen"
+
+msgid "Lock after:"
+msgstr "Vergrendelen na:"
+
+msgctxt "lock after N seconds of being faded"
+msgid "faded"
+msgstr "vervaagd"
+
+msgid "Fade style:"
+msgstr "Vervaging:"
+
+msgid "Blurred and darker"
+msgstr "Wazig en donkerder"
+
+msgid "Completely dark"
+msgstr "Helemaal donker"
+
+msgid "Darkness:"
+msgstr "Donkerte:"
+
+msgctxt "little darkening"
+msgid "Light"
+msgstr "Licht"
+
+msgctxt "strong darkening"
+msgid "Dark"
+msgstr "Donker"
+
+msgid "Fade duration:"
+msgstr "Vervaagduur:"
+
+msgctxt "fade duration of zero"
+msgid "Instant"
+msgstr "Direct"
+
+msgctxt "seconds"
+msgid "%1 s"
+msgstr "%1 s"
+
+msgid "While the screen is faded, keyboard and mouse do nothing. Look at the screen to continue, or press Meta+L to lock right away."
+msgstr "Tijdens het vervagen werken toetsenbord en muis niet. Kijk naar het scherm om verder te gaan, of druk op Meta+L om meteen te vergrendelen."
+
+msgid "Someone Else"
+msgstr "Iemand anders"
+
+msgid "Unknown face:"
+msgstr "Onbekend gezicht:"
+
+msgid "Lock immediately when someone else sits in front of the screen"
+msgstr "Meteen vergrendelen als iemand anders voor het scherm zit"
+
+msgid "Recognition"
+msgstr "Herkenning"
+
+msgid "Strictness:"
+msgstr "Strengheid:"
+
+msgid "Lenient"
+msgstr "Soepel"
+
+msgid "Strict"
+msgstr "Streng"
+
+msgid "Recognizes you more easily, but also someone who looks like you."
+msgstr "Herkent je makkelijker, maar iemand die op je lijkt ook."
+
+msgid "Harder for others, but you will be missed more often."
+msgstr "Lastiger voor anderen, maar je wordt vaker onterecht niet herkend."
+
+msgid "Recommended."
+msgstr "Aanbevolen."
+
+msgid "Camera:"
+msgstr "Camera:"
+
+msgid "Face Lock is a convenience, not full security: a photo of you can be recognized. Keep the regular screen lock enabled. Images never leave this computer."
+msgstr "Gezichtsvergrendeling is een gemak, geen volledige beveiliging: een foto van jou kan worden herkend. Laat de gewone schermvergrendeling aanstaan. Beelden verlaten deze computer nooit."
+
+msgid "Remove “%1”?"
+msgstr "“%1” verwijderen?"
+
+msgid "The stored images of this face will be deleted."
+msgstr "De opgeslagen beelden van dit gezicht worden gewist."
+
+msgid "Rename Face"
+msgstr "Naam wijzigen"

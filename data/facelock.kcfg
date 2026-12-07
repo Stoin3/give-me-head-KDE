@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Eén schema voor alles: de Systeeminstellingen-module genereert hier zijn
+  instellingenklasse uit (KConfigXT) en de Python-dienst leest er de grenzen uit.
+  De standaardwaarden moeten gelijk zijn aan facelock/config.py (een test bewaakt dat).
+  Opgeslagen in ~/.config/facelockrc. Tijden in seconden.
+-->
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name="facelockrc"/>
+  <group name="General">
+    <entry name="Enabled" type="Bool">
+      <label>Scherm vergrendelen als je wegloopt</label>
+      <default>true</default>
+    </entry>
+
+    <!-- Als je wegloopt -->
+    <entry name="NoFaceLockAfter" type="Double">
+      <label>Seconden zonder gezicht voordat het scherm vervaagt of vergrendelt</label>
+      <default>3</default><min>1</min><max>60</max>
+    </entry>
+    <entry name="StayWhileInView" type="Bool">
+      <label>Ontgrendeld blijven zolang je in beeld bent, ook met je gezicht weggedraaid of buiten beeld</label>
+      <default>true</default>
+    </entry>
+    <entry name="InViewMaxTime" type="Double">
+      <label>Na zoveel seconden zonder herkend gezicht telt alleen "in beeld" niet meer</label>
+      <default>600</default><min>30</min><max>7200</max>
+    </entry>
+    <entry name="SoftLock" type="Bool">
+      <label>Eerst vervagen, daarna vergrendelen</label>
+      <default>false</default>
+    </entry>
+    <entry name="SoftLockTimeout" type="Double">
+      <label>Seconden vervaagd voordat het scherm echt vergrendelt</label>
+      <default>60</default><min>5</min><max>600</max>
+    </entry>
+    <entry name="OverlayStyle" type="String">
+      <label>Vervagen ("blur") of donker scherm ("opaque")</label>
+      <default>blur</default>
+    </entry>
+    <entry name="OverlayTint" type="Double">
+      <label>Donkerte over de vervaging</label>
+      <default>0.55</default><min>0</min><max>1</max>
+    </entry>
+    <entry name="OverlayFade" type="Double">
+      <label>Duur van de vervaag-animatie</label>
+      <default>0.8</default><min>0</min><max>3</max>
+    </entry>
+
+    <!-- Iemand anders -->
+    <entry name="LockOnUnknown" type="Bool">
+      <label>Meteen vergrendelen als iemand anders voor het scherm zit</label>
+      <default>true</default>
+    </entry>
+    <entry name="UnknownMissesToLock" type="Int">
+      <default>2</default><min>1</min><max>10</max>
+    </entry>
+    <entry name="UnknownLockAfter" type="Double">
+      <default>2</default><min>0.5</min><max>30</max>
+    </entry>
+    <entry name="NearFaceWidth" type="Int">
+      <label>Smallere onbekende gezichten zijn achtergrond (pixels bij 320 breed)</label>
+      <default>45</default><min>0</min><max>320</max>
+    </entry>
+
+    <!-- Herkenning -->
+    <entry name="MatchThreshold" type="Double">
+      <label>Strengheid van de herkenning (cosine-drempel)</label>
+      <default>0.36</default><min>0.2</min><max>0.7</max>
+    </entry>
+    <entry name="DetectThreshold" type="Double">
+      <default>0.8</default><min>0.3</min><max>0.99</max>
+    </entry>
+    <entry name="MinFaceWidth" type="Int">
+      <default>30</default><min>10</min><max>320</max>
+    </entry>
+    <entry name="JumpDistance" type="Double">
+      <default>0.5</default><min>0.05</min><max>5</max>
+    </entry>
+    <entry name="JumpScale" type="Double">
+      <default>1.5</default><min>1.05</min><max>5</max>
+    </entry>
+
+    <!-- Camera -->
+    <entry name="Camera" type="String">
+      <label>Camera</label>
+      <default>/dev/video0</default>
+    </entry>
+    <entry name="Width" type="Int">
+      <default>640</default><min>160</min><max>1920</max>
+    </entry>
+    <entry name="Height" type="Int">
+      <default>480</default><min>120</min><max>1080</max>
+    </entry>
+    <entry name="CameraWarmup" type="Double">
+      <default>0.8</default><min>0</min><max>5</max>
+    </entry>
+    <entry name="CameraRetry" type="Double">
+      <default>5</default><min>0.5</min><max>120</max>
+    </entry>
+
+    <!-- Ritme van de controles -->
+    <entry name="ActiveInterval" type="Double">
+      <default>5</default><min>0.1</min><max>60</max>
+    </entry>
+    <entry name="IdleInterval" type="Double">
+      <default>1</default><min>0.1</min><max>60</max>
+    </entry>
+    <entry name="IdleAfter" type="Double">
+      <default>3</default><min>0.1</min><max>600</max>
+    </entry>
+    <entry name="NoFaceInterval" type="Double">
+      <default>0.5</default><min>0.1</min><max>10</max>
+    </entry>
+    <entry name="UnknownInterval" type="Double">
+      <default>0.8</default><min>0.1</min><max>10</max>
+    </entry>
+    <entry name="ReverifyInterval" type="Double">
+      <default>5</default><min>0.5</min><max>600</max>
+    </entry>
+    <entry name="MinMissSpacing" type="Double">
+      <default>0.4</default><min>0</min><max>10</max>
+    </entry>
+    <entry name="UnlockGrace" type="Double">
+      <default>5</default><min>0</min><max>600</max>
+    </entry>
+    <entry name="LockRetry" type="Double">
+      <default>3</default><min>0.1</min><max>60</max>
+    </entry>
+    <entry name="LockedPoll" type="Double">
+      <default>30</default><min>0.1</min><max>600</max>
+    </entry>
+    <entry name="SoftUnlockHits" type="Int">
+      <default>2</default><min>2</min><max>10</max>
+    </entry>
+
+    <entry name="LogLevel" type="String">
+      <label>"INFO" of "DEBUG" (DEBUG logt elke controle met score)</label>
+      <default>INFO</default>
+    </entry>
+  </group>
+</kcfg>
