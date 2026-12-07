@@ -158,6 +158,16 @@ class Policy:
             return f"eigenaar {now - self.absent_since:.1f} s niet gezien, geen gezicht in beeld"
         return None
 
+    def remaining(self, now):
+        """Seconden tot de lock (of zachte lock) bij "geen gezicht", of None als die klok niet loopt."""
+        if self.absent_since is None:
+            return None
+        return max(0.0, self.config.no_face_lock_after - (now - self.absent_since))
+
+    def absent_for(self, now):
+        """Hoe lang je al weg bent (0 als je er bent)."""
+        return 0.0 if self.absent_since is None else now - self.absent_since
+
     def next_delay(self, result, now, idle):
         if result == OWNER:
             return self.config.idle_interval if idle else self.config.active_interval

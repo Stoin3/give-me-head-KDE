@@ -62,6 +62,9 @@ class Config:
     overlay_style: str = "blur"
     overlay_tint: float = 0.55
     overlay_fade: float = 0.8
+    # Waarschuwingsrand: rood knipperende rand met aftelklok zolang je uit beeld bent
+    warning_border: bool = False
+    warning_delay: float = 1.0
     # Herkenning. Pixelmaten gelden voor het detectiebeeld (320 breed).
     detect_threshold: float = 0.8
     match_threshold: float = 0.36

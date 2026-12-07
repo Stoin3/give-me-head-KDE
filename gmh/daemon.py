@@ -100,6 +100,7 @@ class Daemon:
             self.timer = None
 
     def suspend_checks(self, state, reason):
+        self.stop_warning()
         self.cancel()
         self.camera.close()
         self.policy.reset()
@@ -196,10 +197,23 @@ class Daemon:
                 self.lock(f"{reason} {detail}".strip())
                 return
 
+        self.update_warning(result, now)
         delay = self.policy.next_delay(result, time.monotonic(), self.idle)
         if self.soft and result == OWNER:
             delay = self.config.no_face_interval  # snel de tweede herkenning doen
         self.schedule(delay)
+
+    # --- waarschuwingsrand ---
+
+    def update_warning(self, result, now):
+        """Na elke controle: rand met aftelklok tonen, bijwerken of weghalen.
+
+        Alleen bij de "geen gezicht"-klok (niet bij een onbekend gezicht, niet tijdens
+        een zachte lock) en alleen als WarningBorder aanstaat.
+        """
+
+    def stop_warning(self):
+        """Rand weg (lock, zachte lock, pauze, stop)."""
 
     def find_body(self, frame):
         """Een lichaam op de plek waar je het laatst was, of None."""
@@ -217,6 +231,7 @@ class Daemon:
         return None
 
     def lock(self, reason):
+        self.stop_warning()
         log.info("LOCK: %s", reason)
         self.request_lock()
 
@@ -239,6 +254,7 @@ class Daemon:
             if self.watcher is None or not self.watcher.ok:
                 self.lock(f"{reason}; geen zachte lock, slaapstand/klep niet te bewaken")
                 return False
+            self.stop_warning()
             log.info("zachte lock: %s", reason)
             try:
                 control.SOFT_MARKER.touch(mode=0o600)
@@ -574,6 +590,7 @@ class Daemon:
         finally:
             if self.enrollment:
                 self.enrollment.cancel("dienst stopt")
+            self.stop_warning()
             if self.soft and not self.dry_run:
                 self.lock_before_exit()
             self.camera.close()

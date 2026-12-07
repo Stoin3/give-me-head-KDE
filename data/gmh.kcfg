@@ -49,6 +49,16 @@
       <default>0.8</default><min>0</min><max>3</max>
     </entry>
 
+    <!-- Waarschuwing voordat er iets gebeurt -->
+    <entry name="WarningBorder" type="Bool">
+      <label>Rood knipperende rand met aftelklok als je uit beeld bent</label>
+      <default>false</default>
+    </entry>
+    <entry name="WarningDelay" type="Double">
+      <label>Seconden uit beeld voordat de rand verschijnt (tegen flikkeren)</label>
+      <default>1</default><min>0</min><max>30</max>
+    </entry>
+
     <!-- Iemand anders -->
     <entry name="LockOnUnknown" type="Bool">
       <label>Meteen vergrendelen als iemand anders voor het scherm zit</label>
