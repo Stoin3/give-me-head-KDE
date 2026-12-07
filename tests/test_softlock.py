@@ -9,6 +9,7 @@ import time
 import unittest
 from unittest import mock
 
+import numpy as np
 from gi.repository import GLib
 
 from gmh import daemon as daemon_module
@@ -22,7 +23,8 @@ FAR = (100.0, 60.0, 34.0, 42.0)
 
 
 def soft_config(**changes):
-    config = Config(soft_lock=True)
+    # Deze tests rekenen met 3 s zonder gezicht (los van de standaardwaarde).
+    config = Config(soft_lock=True, no_face_lock_after=3.0)
     for key, value in changes.items():
         setattr(config, key, value)
     return config
@@ -95,7 +97,9 @@ class FakeCamera:
 
 
 class FakeFaces:
-    """face is None, of (breedte, score)."""
+    """face is None, of (breedte, score[, weggedraaid[, x[, detectiescore[, scherp]]]])."""
+
+    size = (320, 240)  # detectiebeeld
 
     def __init__(self, _config):
         self.face = None
@@ -104,15 +108,20 @@ class FakeFaces:
     def largest(self, _frame):
         if self.face is None:
             return None
-        width = self.face[0]
-        # YuNet-rij: kader, dan ogen, neus en mondhoeken. Standaard recht vooruit.
-        nose_x = 100 + width * (0.5 + (0.3 if len(self.face) > 2 and self.face[2] else 0))
-        return [100, 60, width, 100,
-                100 + width * 0.3, 90, 100 + width * 0.7, 90, nose_x, 110,
-                100 + width * 0.35, 130, 100 + width * 0.65, 130]
+        defaults = (False, 100, 0.95, True)  # recht vooruit, x, detectiescore, scherp
+        width, _score, away, x, detection, _sharp = tuple(self.face) + defaults[len(self.face) - 2:]
+        # YuNet-rij: kader, dan ogen, neus en mondhoeken, en de detectiescore.
+        # Standaard recht vooruit.
+        nose_x = x + width * (0.5 + (0.3 if away else 0))
+        return [x, 60, width, 100,
+                x + width * 0.3, 90, x + width * 0.7, 90, nose_x, 110,
+                x + width * 0.35, 130, x + width * 0.65, 130, detection]
 
     def crop(self, _frame, _face):
-        return None
+        """Scherpe ruis, of een egaal vlak als het gezicht onscherp moet zijn."""
+        if len(self.face) > 5 and not self.face[5]:
+            return np.full((112, 112, 3), 128, np.uint8)
+        return np.random.default_rng(0).integers(0, 255, (112, 112, 3), dtype=np.uint8)
 
     def embed(self, _crop):
         return None

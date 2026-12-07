@@ -8,6 +8,11 @@ beeld), maar op jouw plek zit nog steeds iemand. Dat telt als aanwezig zolang he
 een doorlopend spoor is vanaf je laatst herkende gezicht: elke controle iets op
 (bijna) dezelfde plek, zonder gat van meer dan TRACK_GAP. Valt het spoor weg, dan
 telt alleen een herkend gezicht weer.
+
+Een onbekend gezicht lockt alleen snel als de waarneming zeker is (zie
+vision.doubt): helemaal in beeld, scherp, recht vooruit, groot genoeg en een score
+duidelijk onder de drempel. Een twijfelgeval telt op jouw plek (met spoor) als
+"in beeld" en anders als "geen gezicht": dan loopt de gewone wachttijd.
 """
 
 OWNER = "aanwezig"
@@ -16,9 +21,14 @@ NO_FACE = "geen gezicht"
 UNKNOWN = "onbekend gezicht"
 
 UNKNOWN_GAP = 1.5  # langer geen onbekende dichtbij: opnieuw beginnen met tellen
-TRACK_GAP = 2.0    # langer niets op jouw plek: het spoor is weg
-TRACK_REACH = 0.5  # zoveel keer de breedte/hoogte mag iets verschoven zijn
-DOUBT_MARGIN = 0.1  # recht vooruit, net onder de drempel: nog steeds jij (met spoor)
+# Op jouw plek is er ongeveer elke seconde een controle. Wie opzij leunt, is soms een
+# paar controles niet te zien (bewogen, of net geen lichaam gevonden): 4 s overbrugt
+# dat en blijft onder de standaardwachttijd (NoFaceLockAfter, 5 s).
+TRACK_GAP = 4.0    # langer niets op jouw plek: het spoor is weg
+# Hoofd of lichaam verschuift bij leunen of omdraaien al snel een flink stuk.
+TRACK_REACH = 0.8  # zoveel keer de breedte/hoogte mag iets verschoven zijn
+DOUBT_MARGIN = 0.1  # score zo dicht onder de drempel: twijfel, geen vreemde
+EDGE_ZONE = 0.05   # deel van het beeld: zo dicht bij de rand "raakt" een kader de rand
 
 
 def classify(config, result, box):
@@ -32,6 +42,24 @@ def classify(config, result, box):
     if config.soft_lock and result == UNKNOWN and box[2] < config.near_face_width:
         return NO_FACE, None
     return result, box
+
+
+def touched_edges(box, size):
+    """Welke randen van het detectiebeeld raakt dit kader (binnen EDGE_ZONE)?"""
+    if box is None or size is None:
+        return frozenset()
+    x, y, w, h = box
+    width, height = size
+    edges = set()
+    if x <= width * EDGE_ZONE:
+        edges.add("links")
+    if x + w >= width * (1 - EDGE_ZONE):
+        edges.add("rechts")
+    if y <= height * EDGE_ZONE:
+        edges.add("boven")
+    if y + h >= height * (1 - EDGE_ZONE):
+        edges.add("onder")
+    return frozenset(edges)
 
 
 class SoftLock:
@@ -73,6 +101,7 @@ class Policy:
         self.anchor = None      # waar je het laatst gezien bent (gezicht of lichaam)
         self.seen_at = None     # wanneer
         self.owner_at = None    # laatste keer herkend
+        self.edges = frozenset()  # randen van het beeld die het anker raakt
 
     def tracking(self, now):
         """Loopt er een spoor vanaf je herkende gezicht?"""
@@ -83,19 +112,33 @@ class Policy:
         return now - self.owner_at < self.config.in_view_max_time
 
     def near(self, box):
-        """Overlapt box met waar je het laatst was (met wat speling)?"""
+        """Overlapt box met waar je het laatst was (met wat speling)?
+
+        Raakte het anker een rand van het beeld, dan leun je daar waarschijnlijk uit
+        beeld: naar die kant telt alles (je bent er nog, alleen niet te zien), en de
+        speling in die richting rekent met de grootste maat van het anker, want het
+        afgesneden kader is kleiner dan jij.
+        """
         if self.anchor is None or box is None:
             return False
         ax, ay, aw, ah = self.anchor
         x, y, w, h = box
-        return (x < ax + aw * (1 + TRACK_REACH) and x + w > ax - aw * TRACK_REACH
-                and y < ay + ah * (1 + TRACK_REACH) and y + h > ay - ah * TRACK_REACH)
+        rw = max(aw, ah) if self.edges & {"links", "rechts"} else aw
+        rh = max(aw, ah) if self.edges & {"boven", "onder"} else ah
+        inf = float("inf")
+        left = -inf if "links" in self.edges else ax - rw * TRACK_REACH
+        right = inf if "rechts" in self.edges else ax + aw + rw * TRACK_REACH
+        top = -inf if "boven" in self.edges else ay - rh * TRACK_REACH
+        bottom = inf if "onder" in self.edges else ay + ah + rh * TRACK_REACH
+        return x < right and x + w > left and y < bottom and y + h > top
 
-    def still_you(self, box, score, turned, now):
-        """Onbekend gezicht op jouw plek: weggedraaid, of recht vooruit met een twijfelscore."""
-        if not self.tracking(now) or not self.near(box):
-            return False
-        return turned or score >= self.config.match_threshold - DOUBT_MARGIN
+    def still_you(self, box, now):
+        """Twijfelgeval (afgesneden, weggedraaid, onscherp, ...) op jouw plek, met spoor."""
+        return self.tracking(now) and self.near(box)
+
+    def _set_anchor(self, box, now, size):
+        self.anchor, self.seen_at = box, now
+        self.edges = touched_edges(box, size)
 
     def needs_recognition(self, box, now):
         """SFace alleen bij (her)verschijnen, verspringen, na een misser, of periodiek."""
@@ -112,8 +155,11 @@ class Policy:
         scale = max(nw, ow) / max(min(nw, ow), 1)
         return shift > self.config.jump_distance * ow or scale > self.config.jump_scale
 
-    def observe(self, result, box, now, verified):
-        """Verwerk een waarneming. Geeft de lockreden terug, of None."""
+    def observe(self, result, box, now, verified, size=None):
+        """Verwerk een waarneming. Geeft de lockreden terug, of None.
+
+        size: (breedte, hoogte) van het detectiebeeld, voor de randen van het anker.
+        """
         self.box = box
         if result == OWNER:
             if verified:
@@ -123,7 +169,8 @@ class Policy:
             self.misses = 0
             self.missed_at = None
             self.unknown_since = None
-            self.anchor, self.seen_at, self.owner_at = box, now, now
+            self._set_anchor(box, now, size)
+            self.owner_at = now
             return None
 
         self.confirmed = False
@@ -131,7 +178,7 @@ class Policy:
             # Telt als aanwezig, maar zet een recente reeks onbekenden niet terug:
             # afwisselend "onbekend" en "in beeld" lockt dus nog steeds.
             self.absent_since = None
-            self.anchor, self.seen_at = box, now
+            self._set_anchor(box, now, size)
             if self.missed_at is not None and now - self.missed_at > UNKNOWN_GAP:
                 self.misses = 0
                 self.missed_at = None

@@ -18,7 +18,7 @@
     <!-- Als je wegloopt -->
     <entry name="NoFaceLockAfter" type="Double">
       <label>Seconden zonder gezicht voordat het scherm vervaagt of vergrendelt</label>
-      <default>3</default><min>1</min><max>60</max>
+      <default>5</default><min>1</min><max>60</max>
     </entry>
     <entry name="StayWhileInView" type="Bool">
       <label>Ontgrendeld blijven zolang je in beeld bent, ook met je gezicht weggedraaid of buiten beeld</label>

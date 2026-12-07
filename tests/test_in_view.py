@@ -1,9 +1,13 @@
 """Ontgrendeld blijven zolang je in beeld bent: weggekeken of alleen je lichaam."""
 
 import unittest
+from unittest import mock
+
+import numpy as np
 
 from gmh.config import Config
-from gmh.policy import IN_VIEW, NO_FACE, OWNER, UNKNOWN, Policy
+from gmh.policy import IN_VIEW, NO_FACE, OWNER, TRACK_GAP, UNKNOWN, Policy
+from gmh.vision import BODY_CACHE_TIME
 
 from test_softlock import (ME, ME_LOOKING_AWAY, STRANGER, DaemonFixture, FakeBodies,
                             soft_config)
@@ -29,8 +33,8 @@ class PolicyInViewTest(unittest.TestCase):
     def test_tracking_stops_after_a_gap(self):
         self.policy.observe(OWNER, FACE, 0, True)
         self.policy.observe(NO_FACE, None, 1, False)
-        self.assertTrue(self.policy.tracking(1.5))
-        self.assertFalse(self.policy.tracking(2.5))
+        self.assertTrue(self.policy.tracking(TRACK_GAP - 0.5))
+        self.assertFalse(self.policy.tracking(TRACK_GAP + 0.5))
 
     def test_tracking_stops_after_the_maximum_time(self):
         self.policy.observe(OWNER, FACE, 0, True)
@@ -108,7 +112,7 @@ class DaemonInViewTest(DaemonFixture):
 
     def test_body_after_a_gap_does_not_count(self):
         self.see(ME)
-        self.now += 3  # niets gezien: het spoor is weg
+        self.now += TRACK_GAP + 1  # niets gezien: het spoor is weg
         FakeBodies.boxes = [MY_BODY]
         self.see(None, 3.5)
         self.assertIsNotNone(self.daemon.soft)
@@ -174,6 +178,135 @@ class DaemonInViewNoSoftLockTest(DaemonFixture):
         self.now += 0.5
         self.see(None, 3.5)
         self.assertTrue(self.locks)
+
+
+
+# Gezichten als (breedte, score, weggedraaid, x, detectiescore, scherp); zie FakeFaces.
+ME_CUT_OFF = (80, 0.15, False, -20)          # half links uit beeld: lage score
+STRANGER_CUT_OFF = (80, 0.1, False, 270)     # rechts afgesneden
+STRANGER_DOUBTFUL = (80, 0.3)                # recht vooruit, net onder de drempel
+STRANGER_TURNED = (80, 0.1, True)
+STRANGER_WEAK = (80, 0.1, False, 100, 0.85)  # zwakke detectie (bewogen, half verborgen)
+STRANGER_BLURRY = (80, 0.1, False, 100, 0.95, False)
+STRANGER_SMALL = (34, 0.1)
+
+
+class DaemonDoubtTest(DaemonFixture):
+    """Alleen een zekere waarneming van iemand anders lockt snel."""
+
+    def setUp(self):
+        super().setUp()
+        self.daemon.config = soft_config(soft_lock=False)
+        self.daemon.policy = Policy(self.daemon.config)
+
+    def first_lock_after(self, face, seconds):
+        start = self.now
+        self.see(face, seconds)
+        return self.locks[0] - start if self.locks else None
+
+    def test_clear_frontal_stranger_still_locks_fast(self):
+        self.assertLessEqual(self.first_lock_after(STRANGER, 3), 1.0)
+
+    def test_clear_frontal_stranger_in_your_place_still_locks_fast(self):
+        self.see(ME)
+        self.now += 0.5
+        self.see(None)  # even weg (anders geldt de vorige herkenning nog)
+        self.now += 0.5
+        self.assertLessEqual(self.first_lock_after(STRANGER, 3), 1.0)
+
+    def test_doubtful_faces_never_lock_fast(self):
+        wait = self.daemon.config.no_face_lock_after
+        for face in (STRANGER_CUT_OFF, STRANGER_DOUBTFUL, STRANGER_TURNED, STRANGER_WEAK,
+                     STRANGER_BLURRY, STRANGER_SMALL, ME_CUT_OFF):
+            with self.subTest(face=face):
+                self.daemon.policy.reset()
+                self.locks.clear()
+                elapsed = self.first_lock_after(face, wait + 1)
+                # Geen snelle lock, alleen de gewone wachttijd zonder gezicht.
+                self.assertIsNotNone(elapsed)
+                self.assertGreaterEqual(elapsed, wait - 0.1)
+                self.now += 10
+
+    def test_face_cut_off_at_the_edge_while_tracking_does_not_lock(self):
+        self.see(ME)
+        self.now += 0.5
+        self.see(ME_CUT_OFF, 30)
+        self.assertEqual(self.locks, [])
+        self.assertEqual(self.daemon.state, IN_VIEW)
+
+    def test_leaning_out_at_the_edge_does_not_lock(self):
+        self.see((70, 0.8, False, 240))  # herkend, rechts tegen de rand
+        self.now += 0.5
+        self.see((60, 0.12, False, 280), 3)  # verder uit beeld: lage score
+        self.see((40, 0.05, True, 295), 30)
+        self.assertEqual(self.locks, [])
+        self.assertEqual(self.daemon.state, IN_VIEW)
+
+    def test_doubtful_face_elsewhere_while_tracking_is_not_you(self):
+        self.see(ME)
+        self.now += 0.5
+        self.see(STRANGER_CUT_OFF, 3.5)
+        self.assertTrue(self.locks)
+
+
+class BodyCacheDaemonTest(DaemonFixture):
+    """NanoDet niet bij elke controle als het beeld niet verandert."""
+
+    def setUp(self):
+        super().setUp()
+        self.calls = 0
+        self.scene = np.full((480, 640, 3), 90, np.uint8)
+        self.daemon.camera.read = lambda: self.scene.copy()
+        detect = FakeBodies.detect
+
+        def counting(bodies, frame):
+            self.calls += 1
+            return detect(bodies, frame)
+
+        patch = mock.patch.object(FakeBodies, "detect", counting)
+        patch.start()
+        self.addCleanup(patch.stop)
+        FakeBodies.boxes = [MY_BODY]
+
+    def test_unchanged_scene_reuses_the_body(self):
+        self.see(ME)
+        self.now += 0.5
+        self.see(None, 10)  # 21 controles
+        self.assertEqual(self.daemon.state, IN_VIEW)
+        self.assertLessEqual(self.calls, 10 / BODY_CACHE_TIME + 1)
+        self.assertGreater(self.calls, 1)  # verloopt: toch af en toe opnieuw
+
+    def test_changed_scene_runs_the_detector_again(self):
+        self.see(ME)
+        self.now += 0.5
+        self.see(None)
+        FakeBodies.boxes = []
+        self.scene = np.full((480, 640, 3), 200, np.uint8)  # je bent opgestaan
+        self.now += 0.5
+        self.see(None)
+        self.assertEqual(self.calls, 2)
+        self.assertEqual(self.daemon.state, NO_FACE)
+
+    def test_cached_body_expires(self):
+        self.see(ME)
+        self.now += 0.5
+        self.see(None)
+        FakeBodies.boxes = []  # weg, maar het beeld lijkt hetzelfde
+        self.now += 0.5
+        self.see(None, BODY_CACHE_TIME + 3.5)
+        self.assertIsNotNone(self.daemon.soft)
+
+    def test_cache_does_not_outlive_the_track(self):
+        self.see(ME)
+        self.now += 0.5
+        self.see(None)
+        self.daemon.policy.reset()  # bv. na een lock of hervatten
+        self.daemon.policy.observe(OWNER, (100.0, 60.0, 80.0, 100.0), self.now, True)
+        FakeBodies.boxes = []
+        self.now += 0.5
+        self.see(None)
+        self.assertEqual(self.calls, 2)
+        self.assertEqual(self.daemon.state, NO_FACE)
 
 
 if __name__ == "__main__":

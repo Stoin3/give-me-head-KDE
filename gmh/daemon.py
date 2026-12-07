@@ -17,7 +17,8 @@ from .service import Refused, Service
 from .session import SCREENSAVER, lock_session, screen_is_locked
 from .softlock import OverlayHandle, SystemWatcher
 from .store import FaceStore, default_name
-from .vision import Bodies, Camera, CameraError, Faces, turned
+from .vision import Bodies, BodyCache, Camera, CameraError, Faces, doubt, sharpness, thumbnail
+from .warning import WarningHandle
 
 log = logging.getLogger("gmh")
 
@@ -48,6 +49,7 @@ class Daemon:
         self.camera = Camera(config)
         self.faces = Faces(config)
         self.bodies = None        # pas geladen als het nodig is; False: model ontbreekt
+        self.body_cache = BodyCache()  # laatste lichaam, hergebruikt als het beeld niet verandert
         self.store = FaceStore()
         self.policy = Policy(config)
         self.service = None
@@ -67,6 +69,7 @@ class Daemon:
         self.exit_code = 0
         self.soft = None          # SoftLock zolang de zachte lock loopt
         self.overlay = None       # OverlayHandle (niet in dry-run)
+        self.warning = None       # WarningHandle zolang de waarschuwingsrand staat
         self.watcher = None       # slaapstand, klep en sessiewissel
         self.soft_timer = None
 
@@ -139,37 +142,46 @@ class Daemon:
             return
 
         face = self.faces.largest(frame)
+        size = self.faces.size
         now = time.monotonic()
-        box, score, verified = None, None, False
+        box, score, verified, crop = None, None, False, None
         if face is None:
             result = NO_FACE
         else:
             box = face_box = tuple(float(v) for v in face[:4])
             if self.soft or self.policy.needs_recognition(box, now):
                 verified = True
-                score = self.faces.score(self.faces.embed(self.faces.crop(frame, face)))
+                crop = self.faces.crop(frame, face)
+                score = self.faces.score(self.faces.embed(crop))
                 result = OWNER if score >= self.config.match_threshold else UNKNOWN
             else:
                 result = OWNER
 
         detail = "" if score is None else f"score {score:.3f}, {box[2]:.0f} px breed"
-        if (result == UNKNOWN and not self.soft
-                and self.policy.still_you(box, score, turned(face), now)):
-            result = IN_VIEW
-            detail += ", weggekeken"
+        if result == UNKNOWN:
+            # Alleen een zekere waarneming telt als iemand anders (en lockt snel). Twijfel
+            # (aan de rand, weggedraaid, onscherp, klein, net onder de drempel) is op
+            # jouw plek met spoor "in beeld", en anders "geen gezicht": de gewone wachttijd.
+            why = doubt(face, score, size, self.config, sharpness(crop))
+            if why:
+                detail += f", twijfel: {why}"
+                if not self.soft and self.policy.still_you(box, now):
+                    result = IN_VIEW
+                else:
+                    result, box = NO_FACE, None
         if face is not None and result != IN_VIEW:
             result, box = classify(self.config, result, box)
         # Geen (bruikbaar) gezicht: zit je lichaam nog op je plek? Niet als er op die
         # plek een onbekend gezicht recht vooruit kijkt: dan zit daar iemand anders.
         if (result == NO_FACE and not self.soft and self.policy.tracking(now)
                 and (face is None or not self.policy.near(face_box))):
-            body = self.find_body(frame)
+            body = self.find_body(frame, now)
             if body is not None:
                 result, box = IN_VIEW, body
                 detail = f"lichaam {body[2]:.0f} px breed"
         del frame
         log.debug("controle: %s %s%s", result, detail, " [idle]" if self.idle else "")
-        reason = self.policy.observe(result, box, now, verified)
+        reason = self.policy.observe(result, box, now, verified, size)
         if not self.soft:
             self.set_state(result, detail)
 
@@ -209,14 +221,50 @@ class Daemon:
         """Na elke controle: rand met aftelklok tonen, bijwerken of weghalen.
 
         Alleen bij de "geen gezicht"-klok (niet bij een onbekend gezicht, niet tijdens
-        een zachte lock) en alleen als WarningBorder aanstaat.
+        een zachte lock) en alleen als WarningBorder aanstaat. Ook in dry-run.
         """
+        remaining = self.warning_remaining(result, now)
+        if remaining is None:
+            self.stop_warning()
+            return
+        soft = self.config.soft_lock
+        if self.warning is not None and self.warning.soft != soft:
+            self.stop_warning()  # andere tekst ("vervaagt" of "vergrendelt")
+        if self.warning is None:
+            self.warning = WarningHandle(soft)
+        self.warning.show(remaining, now)  # problemen komen alleen in de log
+
+    def warning_remaining(self, result, now):
+        """Seconden tot de lock of zachte lock als de rand moet staan, anders None."""
+        config = self.config
+        if (not config.warning_border or result != NO_FACE or self.soft
+                or self.locked or self.paused or (self.dry_run and self.would_have_locked)):
+            return None
+        remaining = self.policy.remaining(now)
+        if remaining is None or self.policy.absent_for(now) < config.warning_delay:
+            return None
+        # Vlak na ontgrendelen wacht de lock op het einde van de gratieperiode.
+        return max(remaining, self.grace_until - now)
 
     def stop_warning(self):
         """Rand weg (lock, zachte lock, pauze, stop)."""
+        if self.warning is not None:
+            handle, self.warning = self.warning, None
+            handle.close()
 
-    def find_body(self, frame):
-        """Een lichaam op de plek waar je het laatst was, of None."""
+    def find_body(self, frame, now):
+        """Een lichaam op de plek waar je het laatst was, of None.
+
+        Alleen aangeroepen zolang het spoor loopt. Is het beeld sinds de vorige vondst
+        (binnen hetzelfde spoor, kort geleden) nauwelijks veranderd, dan geldt die nog.
+        """
+        thumb = thumbnail(frame)
+        track = (self.policy, self.policy.owner_at)
+        body = self.body_cache.get(thumb, now, track)
+        if body is not None and self.policy.near(body):
+            log.debug("lichaam: beeld nauwelijks veranderd, vorige vondst hergebruikt")
+            return body
+        self.body_cache.clear()
         if self.bodies is None:
             try:
                 self.bodies = Bodies()
@@ -227,6 +275,7 @@ class Daemon:
             return None
         for body in self.bodies.detect(frame):
             if body[2] >= MIN_BODY_WIDTH and self.policy.near(body):
+                self.body_cache.put(thumb, body, now, track)
                 return body
         return None
 
@@ -436,6 +485,7 @@ class Daemon:
     def reconfigure(self):
         """~/.config/gmhrc opnieuw lezen (na Toepassen in Systeeminstellingen)."""
         self.refuse_during_soft("reconfigure")
+        self.stop_warning()
         old, new = self.config, configuration.load()
         self.config = new
         logging.getLogger().setLevel(new.log_level.upper())

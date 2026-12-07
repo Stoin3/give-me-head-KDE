@@ -4,6 +4,11 @@ Detectie draait op een verkleind beeld van 320 breed (net zo goedkoop als
 vroeger); het gezicht wordt uitgesneden uit het volle camerabeeld, zodat de
 herkenner een scherpere uitsnede krijgt. Alle pixelmaten in de configuratie
 (min_face_width, near_face_width) gelden voor het detectiebeeld.
+
+Een gezicht dat niet herkend wordt, is pas "iemand anders" als de waarneming
+zeker is (doubt). Een gezicht dat half buiten beeld valt, wordt door YuNet vaak nog
+gevonden, maar met geschatte punten: de uitsnede klopt dan niet en de score zakt,
+ook als jij het bent.
 """
 
 import time
@@ -12,6 +17,7 @@ import cv2
 import numpy as np
 
 from .config import PROJECT
+from .policy import DOUBT_MARGIN
 
 cv2.setNumThreads(1)
 cv2.ocl.setUseOpenCL(False)
@@ -148,7 +154,8 @@ class Faces:
     def detect(self, frame):
         """Alle gezichten als YuNet-rijen in detectiepixels, groot naar klein, en de schaal."""
         small, scale = self._small(frame)
-        self.detector.setInputSize((small.shape[1], small.shape[0]))
+        self.size = (small.shape[1], small.shape[0])  # detectiebeeld (breedte, hoogte)
+        self.detector.setInputSize(self.size)
         _, faces = self.detector.detect(small)
         if faces is None:
             return [], scale
@@ -234,6 +241,39 @@ def turned(face):
 TURNED_YAW = 0.22        # recht vooruit ~0, 30 graden opzij ~0,3
 PITCH_RANGE = (0.3, 0.68)  # recht vooruit ~0,5
 
+# Wanneer is een niet-herkend gezicht zeker iemand anders? Detectiepixels (320 breed).
+EDGE_MARGIN = 6          # kader en punten minstens zo ver van de rand
+SURE_DETECTION = 0.9     # YuNet-score (half afgesneden of bewogen: lager)
+SURE_WIDTH = 40          # kleiner: te weinig detail voor een betrouwbare score
+SURE_SHARPNESS = 8.0     # Laplaciaan-variantie van de uitsnede (zelfde ondergrens als inscannen)
+
+
+def doubt(face, score, size, config, sharp=None):
+    """Waarom dit niet-herkende gezicht geen zekere vreemde is, of None als het dat wel is.
+
+    face: YuNet-rij (x, y, b, h, 5 punten, score) in detectiepixels; size: (breedte,
+    hoogte) van het detectiebeeld; sharp: scherpte van de uitsnede (None: niet gemeten).
+    """
+    width, height = size
+    x, y, w, h = (float(v) for v in face[:4])
+    points = np.array(face[4:14], np.float32).reshape(5, 2)
+    xs = np.append(points[:, 0], (x, x + w))
+    ys = np.append(points[:, 1], (y, y + h))
+    if (xs.min() < EDGE_MARGIN or xs.max() > width - EDGE_MARGIN
+            or ys.min() < EDGE_MARGIN or ys.max() > height - EDGE_MARGIN):
+        return "aan de rand"
+    if len(face) > 14 and float(face[14]) < SURE_DETECTION:
+        return f"detectie {float(face[14]):.2f}"
+    if w < SURE_WIDTH:
+        return "klein"
+    if turned(face):
+        return "weggedraaid"
+    if sharp is not None and sharp < SURE_SHARPNESS:
+        return "onscherp"
+    if score >= config.match_threshold - DOUBT_MARGIN:
+        return "twijfelscore"
+    return None
+
 
 class Bodies:
     """Personen in beeld (NanoDet-Plus, COCO-klasse 'persoon'), ook gedeeltelijk:
@@ -286,6 +326,53 @@ class Bodies:
         kept = cv2.dnn.NMSBoxes(boxes, scores, self.THRESHOLD, 0.6) if boxes else []
         found = [tuple(boxes[i]) for i in np.array(kept, int).ravel()]
         return sorted(found, key=lambda box: box[2] * box[3], reverse=True)
+
+
+THUMB_SIZE = (64, 48)
+BODY_CACHE_TIME = 3.0    # zo lang na NanoDet mag de uitkomst hergebruikt worden
+BODY_CACHE_DIFF = 5.0    # gemiddeld grijsverschil (0-255) dat nog "zelfde beeld" is
+
+
+def thumbnail(frame):
+    """Klein grijs plaatje om beelden goedkoop te vergelijken, of None."""
+    if not isinstance(frame, np.ndarray) or frame.ndim < 2 or not frame.size:
+        return None
+    small = cv2.resize(frame, THUMB_SIZE, interpolation=cv2.INTER_AREA)
+    if small.ndim == 3:
+        small = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
+    return small.astype(np.int16)
+
+
+class BodyCache:
+    """Het laatst gevonden lichaam, met een miniatuur van dat beeld.
+
+    Is het beeld sindsdien nauwelijks veranderd, dan zit je er nog net zo en hoeft
+    NanoDet (~0,2 s) niet opnieuw. Alleen binnen BODY_CACHE_TIME na de echte detectie
+    (vergeleken met het beeld van toen, dus langzaam verschuiven telt op) en alleen
+    binnen hetzelfde spoor: een geëindigd spoor komt hiermee nooit terug.
+    """
+
+    def __init__(self):
+        self.clear()
+
+    def clear(self):
+        self.thumb = self.box = self.at = self.track = None
+
+    def put(self, thumb, box, now, track):
+        if thumb is None or box is None:
+            self.clear()
+            return
+        self.thumb, self.box, self.at, self.track = thumb, box, now, track
+
+    def get(self, thumb, now, track):
+        """Het bewaarde lichaam als het nog geldt, anders None."""
+        if self.box is None or thumb is None or track != self.track:
+            return None
+        if not 0 <= now - self.at <= BODY_CACHE_TIME or thumb.shape != self.thumb.shape:
+            return None
+        if float(np.mean(np.abs(thumb - self.thumb))) >= BODY_CACHE_DIFF:
+            return None
+        return self.box
 
 
 # ArcFace-referentiepunten voor een uitsnede van 112x112.

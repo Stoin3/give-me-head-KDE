@@ -43,7 +43,7 @@ class Config:
     unknown_interval: float = 0.8
     reverify_interval: float = 5.0
     # Locken
-    no_face_lock_after: float = 3.0
+    no_face_lock_after: float = 5.0
     lock_on_unknown: bool = True
     unknown_misses_to_lock: int = 2
     min_miss_spacing: float = 0.4

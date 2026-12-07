@@ -30,12 +30,12 @@ vinden via KRunner en het startmenu ("gezicht", "face id", "camera vergrendelen"
 | Hoofdschakelaar | Aan/uit. Uit: de dienst stopt na 2 minuten en de camera blijft dicht. |
 | Pauzeren | Camera vrijgeven, bijvoorbeeld voor een videogesprek. Blijft zo tot je hervat of herstart. |
 | Gezichten | Meerdere gezichten. **Verbeteren** voegt een scan toe (met bril, ander licht). |
-| Na | Seconden zonder gezicht voordat er iets gebeurt (1-60). |
+| Na | Seconden zonder gezicht voordat er iets gebeurt (1-60, standaard 5). |
 | Ontgrendeld blijven zolang je in beeld bent | Wegkijken, omlaag kijken of opzij leunen telt niet als weg (zie hieronder). Standaard aan. |
 | Dan | Meteen vergrendelen, of eerst vervagen (zachte lock) en daarna vergrendelen. |
 | Vergrendelen na | Hoe lang het scherm vervaagd blijft voordat het echt vergrendelt (5-600 s). |
 | Vervaging, donkerte, vervaagduur | Wazig of helemaal donker, hoe donker, en hoe lang de vervaag-animatie duurt. |
-| Onbekend gezicht | Meteen vergrendelen als iemand anders voor het scherm zit. Uit: telt als "weg". |
+| Onbekend gezicht | Meteen vergrendelen als iemand anders duidelijk voor het scherm zit (zie "In beeld blijven"). Uit: telt als "weg". |
 | Strengheid | Herkenningsdrempel. Rechts: moeilijker voor anderen, maar vaker onterecht niet herkend. |
 | Camera | Welke camera. |
 
@@ -87,18 +87,37 @@ De dienst heet `gmh.service` (systemd, gebruiker) en is via D-Bus bereikbaar als
 Je hoeft niet steeds recht in de camera te kijken. Na een herkenning blijft het scherm
 ontgrendeld zolang er op jouw plek iets van jou te zien is:
 
-- **Weggekeken**: een gezicht op jouw plek dat opzij, omhoog of omlaag kijkt (afgeleid uit de
-  stand van ogen, neus en mond), of recht vooruit kijkt met een score net onder de drempel.
+- **Weggekeken of half uit beeld**: een gezicht op jouw plek dat niet herkend wordt, maar ook
+  niet zeker iemand anders is (zie hieronder): opzij, omhoog of omlaag gekeken (afgeleid uit
+  de stand van ogen, neus en mond), half buiten beeld, onscherp, klein, of recht vooruit met een
+  score net onder de drempel.
 - **Gezicht buiten beeld**: een lichaam op jouw plek, ook gedeeltelijk (schouder, arm,
   achterhoofd). Dit gebruikt NanoDet-Plus (Apache 2.0) en kost ~0,2 s CPU per controle, alleen
-  zolang je gezicht niet herkend wordt.
+  zolang je gezicht niet herkend wordt. Is het beeld sinds de vorige vondst nauwelijks
+  veranderd (een miniatuur van 64×48 grijs, vergeleken met dat beeld), dan geldt die vondst nog
+  tot 3 s lang en draait NanoDet niet opnieuw.
+- **Aan de rand**: raakte je laatste plek de rand van het beeld, dan leun je daar
+  waarschijnlijk uit beeld. Naar die kant telt alles nog als jouw plek.
+
+Iemand anders lockt alleen snel (2 controles, ~1 s) bij een **zekere** waarneming: het gezicht
+en alle vijf punten (ogen, neus, mondhoeken) helemaal in beeld, een duidelijke detectie,
+recht vooruit, scherp, minstens 40 pixels breed (bij 320 breed) en een score duidelijk
+(0,1) onder de drempel. Een half afgesneden gezicht wordt vaak nog gevonden, maar met geschatte
+punten; de uitsnede klopt dan niet en de score zakt, ook als jij het bent. Zo'n twijfelgeval
+lockt daarom nooit snel: op jouw plek (met spoor) telt het als "in beeld", anders als "geen
+gezicht" en loopt de gewone wachttijd.
 
 Voorwaarden, zodat het geen achterdeur wordt:
 
 - Het moet een doorlopend spoor zijn vanaf je laatst herkende gezicht: elke controle (ongeveer
-  elke seconde) iets op ongeveer dezelfde plek. Is er meer dan 2 s niets, dan telt alleen een
-  herkend gezicht weer, en loopt de gewone wachttijd ("Na").
-- Een onbekend gezicht dat recht in de camera kijkt, telt nooit als jij en lockt zoals altijd.
+  elke seconde) iets op ongeveer dezelfde plek (tot 0,8 keer de maat van je laatste plek
+  verschoven). Is er meer dan 4 s niets, dan telt alleen een herkend gezicht weer, en loopt
+  de gewone wachttijd ("Na").
+- Een onbekend gezicht dat duidelijk en recht in de camera kijkt, telt nooit als jij en lockt
+  zoals altijd, ook op jouw plek.
+- Wie half buiten beeld, weggedraaid of onscherp blijft, wordt niet als iemand anders gezien:
+  zonder spoor lockt het scherm dan na de gewone wachttijd, met spoor op jouw plek pas na
+  `InViewMaxTime`. Daarom is dit een gemakslot (zie Beperkingen).
 - Een lichaam ergens anders in beeld (iemand die achter je langsloopt) telt niet.
 - Na `InViewMaxTime` (standaard 600 s) zonder herkend gezicht telt "in beeld" niet meer.
 - Een vervaagd scherm (zachte lock) gaat alleen weg als je gezicht herkend wordt.
@@ -112,7 +131,7 @@ en touchpad opvangt. De laag fadet in en verdwijnt zacht als je terugkomt.
 |---|---|
 | Jij wordt 2x achter elkaar herkend | vervaging weg |
 | Niet terug binnen "Vergrendelen na" | echte lock |
-| Onbekend gezicht dichtbij (≥ `NearFaceWidth`) ongeveer 2 s | echte lock |
+| Onbekend gezicht dichtbij (≥ `NearFaceWidth`), duidelijk in beeld, ongeveer 2 s | echte lock |
 | Onbekend gezicht verder weg | telt als "geen gezicht" |
 | Meta+L | echte lock |
 | Pauzeren, inscannen, gezicht verwijderen of instellingen toepassen tijdens het vervagen | geweigerd, echte lock |
@@ -125,12 +144,17 @@ De sterkte van de blur bepaalt KWin (Systeeminstellingen › Bureaubladeffecten 
 
 ## Hoe snel lockt hij?
 
-Gerekend vanaf het moment dat je uit beeld bent, met de standaard van 3 seconden:
+Gerekend vanaf het moment dat je uit beeld bent, met de standaard van 5 seconden (was 3: te
+krap als je even opzij leunt of iets van de grond pakt):
 
-- Zonder invoer in de laatste 3 s: ongeveer 3 tot 4 s.
-- Sta je direct na het typen op: maximaal ongeveer 6 tot 7 s.
-- Iemand anders neemt je plek in: ongeveer 1 tot 2 s als je al idle was. Blijft die persoon
-  precies op jouw plek en typt die meteen, dan kan het tot ongeveer 6 s duren.
+- Zonder invoer in de laatste 3 s: ongeveer 5 tot 6 s.
+- Sta je direct na het typen op: maximaal ongeveer 8 tot 9 s.
+- Iemand anders neemt je plek in en is duidelijk te zien: ongeveer 1 tot 2 s als je al idle
+  was. Blijft die persoon precies op jouw plek en typt die meteen, dan kan het tot ongeveer
+  6 s duren. Is het gezicht niet duidelijk te zien (half uit beeld, weggedraaid, onscherp),
+  dan geldt de gewone wachttijd.
+- Leun je uit beeld en is je gezicht maar half te zien, dan lockt hij niet zolang er op jouw
+  plek (of aan die rand) iets van jou te zien blijft.
 
 Na ontgrendelen, hervatten, starten of toepassen wordt 5 s niet gelockt.
 

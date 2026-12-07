@@ -3,7 +3,7 @@
 import unittest
 
 from gmh.config import Config
-from gmh.policy import NO_FACE, OWNER, UNKNOWN, Policy
+from gmh.policy import IN_VIEW, NO_FACE, OWNER, UNKNOWN, Policy, touched_edges
 
 BOX = (100.0, 60.0, 80.0, 100.0)
 
@@ -23,9 +23,9 @@ class PolicyTest(unittest.TestCase):
     def setUp(self):
         self.policy = Policy(Config())
 
-    def test_no_face_locks_after_three_seconds(self):
+    def test_no_face_locks_after_five_seconds(self):
         elapsed, reason = run_until_lock(self.policy, [NO_FACE] * 20)
-        self.assertAlmostEqual(elapsed, 3.0, delta=0.11)
+        self.assertAlmostEqual(elapsed, 5.0, delta=0.11)
         self.assertIn("geen gezicht", reason)
 
     def test_unknown_locks_after_two_misses(self):
@@ -73,6 +73,58 @@ class PolicyTest(unittest.TestCase):
         self.policy.observe(OWNER, BOX, 0, True)
         self.policy.observe(NO_FACE, None, 1, False)
         self.assertTrue(self.policy.needs_recognition(BOX, 1.5))
+
+
+
+SIZE = (320, 240)  # detectiebeeld
+
+
+class EdgeTest(unittest.TestCase):
+    """Leun je aan de rand uit beeld, dan telt alles aan die kant nog als jouw plek."""
+
+    def anchored(self, box, size=SIZE):
+        policy = Policy(Config())
+        policy.observe(OWNER, box, 0, True, size)
+        return policy
+
+    def test_touched_edges(self):
+        self.assertEqual(touched_edges((100.0, 60.0, 80.0, 100.0), SIZE), frozenset())
+        self.assertEqual(touched_edges((0.0, 60.0, 20.0, 100.0), SIZE), {"links"})
+        self.assertEqual(touched_edges((250.0, 150.0, 70.0, 90.0), SIZE), {"rechts", "onder"})
+        self.assertEqual(touched_edges((0.0, 60.0, 20.0, 100.0), None), frozenset())
+
+    def test_lenient_towards_the_edge_you_leaned_out_of(self):
+        clipped = self.anchored((0.0, 60.0, 20.0, 100.0))  # half buiten beeld, links
+        middle = self.anchored((150.0, 60.0, 20.0, 100.0))  # zelfde maat, midden in beeld
+        self.assertTrue(clipped.near((45.0, 70.0, 60.0, 90.0)))
+        self.assertFalse(middle.near((195.0, 70.0, 60.0, 90.0)))
+
+    def test_lenient_towards_the_outside_only(self):
+        policy = self.anchored((280.0, 60.0, 40.0, 100.0))  # rechts afgesneden
+        self.assertTrue(policy.near((300.0, 160.0, 20.0, 80.0)))   # schouder, nog verder naar rechts
+        self.assertFalse(policy.near((100.0, 60.0, 60.0, 100.0)))  # de andere kant op: niet
+        self.assertFalse(policy.near((290.0, -150.0, 30.0, 40.0)))  # te ver omhoog: niet
+
+    def test_edges_follow_the_anchor(self):
+        policy = self.anchored((0.0, 60.0, 20.0, 100.0))
+        policy.observe(IN_VIEW, (150.0, 60.0, 20.0, 100.0), 1, False, SIZE)
+        self.assertEqual(policy.edges, frozenset())
+        self.assertFalse(policy.near((195.0, 70.0, 60.0, 90.0)))
+
+    def test_without_size_no_edges(self):
+        policy = self.anchored((0.0, 60.0, 20.0, 100.0), size=None)
+        self.assertFalse(policy.near((45.0, 70.0, 60.0, 90.0)))
+
+    def test_reset_forgets_edges(self):
+        policy = self.anchored((0.0, 60.0, 20.0, 100.0))
+        policy.reset()
+        self.assertEqual(policy.edges, frozenset())
+
+    def test_still_you_needs_a_track_and_your_place(self):
+        policy = self.anchored((100.0, 60.0, 80.0, 100.0))
+        self.assertTrue(policy.still_you((110.0, 60.0, 80.0, 100.0), 1))
+        self.assertFalse(policy.still_you((260.0, 0.0, 50.0, 60.0), 1))  # ergens anders
+        self.assertFalse(policy.still_you((110.0, 60.0, 80.0, 100.0), 10))  # spoor weg
 
 
 if __name__ == "__main__":

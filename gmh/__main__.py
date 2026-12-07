@@ -84,9 +84,20 @@ def main():
     proto.add_argument("--style", choices=("blur", "opaque"), default="blur")
     proto.add_argument("--tint", type=float, help="donkere laag over de blur, 0-1 (standaard uit de config)")
     proto.add_argument("--no-inhibit", action="store_true", help="KWin-sneltoetsen niet blokkeren")
+    proto_warning = commands.add_parser(
+        "prototype-warning", help="de waarschuwingsrand laten aftellen, zonder te locken")
+    proto_warning.add_argument("--seconds", type=int, default=5, help="1-60, standaard 5")
     commands.add_parser("overlay", help="intern: door de dienst gestart")
     commands.add_parser("after-stop", help="intern: lockt als een zachte lock is afgebroken")
+    warning = commands.add_parser("warning", help="intern: waarschuwingsrand, door de dienst gestart")
+    warning.add_argument("--soft", action="store_true", help="tekst voor de zachte lock (vervagen)")
     args = parser.parse_args()
+
+    if args.command == "warning":
+        # Zo licht mogelijk: geen configuratie, geen GLib, geen OpenCV.
+        from .warning import main as warning_main
+
+        return warning_main(args.soft)
 
     if args.command in ("pause", "resume"):
         print(dbus_command(args.command.capitalize()))
@@ -120,6 +131,10 @@ def main():
                 parser.error("--tint moet tussen 0 en 1 liggen")
             config.overlay_tint = args.tint
         return run_prototype(config, args.seconds, args.style, not args.no_inhibit)
+    if args.command == "prototype-warning":
+        from .warning import run_prototype as run_warning_prototype
+
+        return run_warning_prototype(args.seconds, config.soft_lock)
     if args.command == "overlay":
         from .overlay import OverlayProcess
 
