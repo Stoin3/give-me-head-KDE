@@ -216,7 +216,7 @@ class OverlayWindows:
         for alpha in alphas:
             a = round(max(0.0, min(1.0, alpha)) * 255)
             pixels += bytes([level * a // 255] * 3 + [a])  # ARGB8888, little endian: B G R A
-        fd = os.memfd_create("facelock-overlay")
+        fd = os.memfd_create("gmh-overlay")
         buffers = []
         try:
             os.write(fd, pixels)
@@ -293,7 +293,7 @@ class OverlayWindows:
         item.viewport = wire.new_id()
         wire.send(self.viewporter, 1, item.viewport, item.surface)
         item.layer = wire.new_id(lambda opcode, body, s=item: self._layer_event(s, opcode, body))
-        wire.send(self.layer_shell, 0, item.layer, item.surface, output, 3, "facelock")
+        wire.send(self.layer_shell, 0, item.layer, item.surface, output, 3, "gmh")
         wire.send(item.layer, 1, 15)   # aan alle randen
         wire.send(item.layer, 2, -1)   # ook over panelen heen
         wire.send(item.layer, 4, 1)    # exclusieve toetsenbordfocus
@@ -575,7 +575,7 @@ class OverlayProcess:
             self.bus.call_sync(
                 "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
                 "org.freedesktop.Notifications", "Inhibit",
-                GLib.Variant("(ssa{sv})", ("facelock", "zachte lock", {})),
+                GLib.Variant("(ssa{sv})", ("gmh", "zachte lock", {})),
                 GLib.VariantType("(u)"), Gio.DBusCallFlags.NONE, 500, None,
             )
             self.event("meldingen op 'niet storen' gezet")
@@ -640,7 +640,7 @@ def run_prototype(config, seconds, style, inhibit):
     def notify(urgency, delay):
         def send():
             GLib.spawn_async(
-                ["notify-send", "-a", "facelock", "-u", urgency, f"testmelding ({urgency})",
+                ["notify-send", "-a", "gmh", "-u", urgency, f"testmelding ({urgency})",
                  "Zie je deze tekst boven de overlay?"],
                 flags=GLib.SpawnFlags.SEARCH_PATH,
             )

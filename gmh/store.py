@@ -1,6 +1,6 @@
 """Opslag van gezichten: per gezicht een map met uitsneden van 112x112 en meta.json.
 
-    ~/.local/share/facelock/faces/            700
+    ~/.local/share/gmh/faces/            700
         3fa9c2d1/                              700
             meta.json   {"name": ..., "created": ...}   600
             0001.png ...                       400 (alleen lezen)
@@ -168,7 +168,7 @@ class FaceStore:
     # --- oude indeling ---
 
     def migrate(self):
-        """Losse PNG's direct in faces/ (oude 'facelock enroll') worden één gezicht."""
+        """Losse PNG's direct in faces/ (oude 'gmh enroll') worden één gezicht."""
         if not self.root.is_dir():
             return
         loose = sorted(self.root.glob("*.png"))

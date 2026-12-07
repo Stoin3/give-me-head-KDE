@@ -2,8 +2,8 @@
 
 import unittest
 
-from facelock.config import Config
-from facelock.policy import NO_FACE, OWNER, UNKNOWN, Policy
+from gmh.config import Config
+from gmh.policy import NO_FACE, OWNER, UNKNOWN, Policy
 
 BOX = (100.0, 60.0, 80.0, 100.0)
 

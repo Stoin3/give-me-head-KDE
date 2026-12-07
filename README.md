@@ -1,7 +1,9 @@
-# Gezichtsvergrendeling voor KDE Plasma
+# Give me Head (GMH) voor KDE Plasma
 
-Vergrendelt het scherm als je wegloopt. Fedora, KDE Plasma 6 (Wayland), alleen CPU.
-Instellen gaat in **Systeeminstellingen › Beveiliging & privacy › Gezichtsherkenning**.
+Vergrendelt het scherm als je wegloopt, op basis van je gezicht. Fedora, KDE Plasma 6 (Wayland), alleen CPU.
+
+Voorheen *FaceID* (`facelock`). Je gezichten en instellingen worden bij de eerste start overgenomen.
+Instellen gaat in **Systeeminstellingen › Beveiliging & privacy › Give me Head**.
 
 ## Installeren
 
@@ -17,8 +19,8 @@ Fedora-container (podman). Je systeem blijft dan schoon.
 Daarna: open de pagina en kies **Gezicht toevoegen**. Kijk in de camera en beweeg je hoofd
 langzaam in een cirkel tot de ring vol is. Zolang er geen gezicht is ingesteld, lockt er niets.
 
-Je kunt de pagina ook direct openen: `systemsettings kcm_facelock`, of met
-`systemsettings kcm_facelock --args add` meteen op "Gezicht toevoegen". De pagina is ook te
+Je kunt de pagina ook direct openen: `systemsettings kcm_gmh`, of met
+`systemsettings kcm_gmh --args add` meteen op "Gezicht toevoegen". De pagina is ook te
 vinden via KRunner en het startmenu ("gezicht", "face id", "camera vergrendelen").
 
 ## Wat je kunt instellen
@@ -38,8 +40,8 @@ vinden via KRunner en het startmenu ("gezicht", "face id", "camera vergrendelen"
 | Camera | Welke camera. |
 
 Toepassen, Standaardwaarden en Herstellen werken zoals op elke andere pagina. De
-instellingen staan in `~/.config/facelockrc` (KDE-formaat). Alle opties, ook die niet op de
-pagina staan (intervallen, logniveau), staan met hun grenzen in `data/facelock.kcfg`.
+instellingen staan in `~/.config/gmhrc` (KDE-formaat). Alle opties, ook die niet op de
+pagina staan (intervallen, logniveau), staan met hun grenzen in `data/gmh.kcfg`.
 Een oude `~/.config/facelock/config.toml` wordt bij de eerste start eenmalig overgenomen.
 
 ## Herkenning
@@ -69,16 +71,16 @@ gebruikt.
 
 | Commando | Wat het doet |
 |---|---|
-| `facelock status` | huidige status |
-| `facelock pause` / `facelock resume` | pauzeren / hervatten |
-| `facelock enroll` | gezicht inscannen zonder Systeeminstellingen |
-| `facelock enroll --face "Naam"` | een bestaand gezicht verbeteren |
-| `facelock run --dry-run` | op de voorgrond, alleen loggen (stop eerst de dienst) |
-| `facelock prototype` | de vervaging 10 s laten zien, zonder echt te locken |
-| `journalctl --user -u facelock -f` | live log |
+| `gmh status` | huidige status |
+| `gmh pause` / `gmh resume` | pauzeren / hervatten |
+| `gmh enroll` | gezicht inscannen zonder Systeeminstellingen |
+| `gmh enroll --face "Naam"` | een bestaand gezicht verbeteren |
+| `gmh run --dry-run` | op de voorgrond, alleen loggen (stop eerst de dienst) |
+| `gmh prototype` | de vervaging 10 s laten zien, zonder echt te locken |
+| `journalctl --user -u gmh -f` | live log |
 
-De dienst heet `facelock.service` (systemd, gebruiker) en is via D-Bus bereikbaar als
-`org.kde.FaceLock` (zie `data/org.kde.FaceLock.xml`). Systeeminstellingen start hem zo nodig zelf.
+De dienst heet `gmh.service` (systemd, gebruiker) en is via D-Bus bereikbaar als
+`org.kde.GiveMeHead` (zie `data/org.kde.GiveMeHead.xml`). Systeeminstellingen start hem zo nodig zelf.
 
 ## In beeld blijven
 
@@ -147,7 +149,7 @@ Houd daarnaast Meta+L en de gewone schermvergrendeling na inactiviteit aan.
 ## Privacy
 
 Opgeslagen worden alleen uitgesneden gezichten van 112×112 pixels, per gezicht in
-`~/.local/share/facelock/faces/<id>/` (mappen 700, beelden 400). De eerste opname is ook de
+`~/.local/share/gmh/faces/<id>/` (mappen 700, beelden 400). De eerste opname is ook de
 miniatuur in Systeeminstellingen. Tijdens het bewaken wordt geen beeld opgeslagen. Tijdens
 het inscannen gaat het camerabeeld alleen via een lokale socket naar Systeeminstellingen.
 De log bevat alleen statussen, redenen en scores.
@@ -167,7 +169,7 @@ Je gezichten en instellingen blijven staan; het script zegt hoe je die ook wist.
 cmake -S kcm -B build && cmake --build build   # module (of via install.sh)
 ```
 
-- `facelock/`: de dienst (Python). Beslisregels in `policy.py`, inscannen in `enroll.py`,
+- `gmh/`: de dienst (Python). Beslisregels in `policy.py`, inscannen in `enroll.py`,
   D-Bus in `service.py`.
 - `kcm/`: de pagina in Systeeminstellingen (C++/QML, KCMUtils, Kirigami). Engelse
   bronteksten, Nederlandse vertaling in `kcm/po/nl/`.

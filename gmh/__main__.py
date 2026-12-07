@@ -14,7 +14,7 @@ def dbus_command(method):
     try:
         return call(method)[0]
     except GLib.Error as error:
-        sys.exit(f"facelock: {error_text(error)}")
+        sys.exit(f"gmh: {error_text(error)}")
 
 
 def enroll_in_terminal(face, name):
@@ -38,7 +38,7 @@ def enroll_in_terminal(face, name):
     try:
         descriptor = call_with_fd("StartEnrollment", face_id, name or "", signature="(ss)")
     except GLib.Error as error:
-        sys.exit(f"facelock: {error_text(error)}")
+        sys.exit(f"gmh: {error_text(error)}")
     stream = socket.socket(fileno=os.dup(descriptor))
     os.close(descriptor)
     print("Kijk naar de camera en beweeg je hoofd langzaam in een cirkel. Ctrl+C stopt.")
@@ -68,7 +68,7 @@ def enroll_in_terminal(face, name):
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="facelock", description="Lockt het scherm als je weg bent.")
+    parser = argparse.ArgumentParser(prog="gmh", description="Lockt het scherm als je weg bent.")
     commands = parser.add_subparsers(dest="command", required=True)
     run = commands.add_parser("run", help="start de dienst op de voorgrond")
     run.add_argument("--dry-run", action="store_true", help="alleen loggen, niet locken")

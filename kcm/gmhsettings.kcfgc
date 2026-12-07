@@ -1,5 +1,5 @@
-File=facelock.kcfg
-ClassName=FaceLockSettings
+File=gmh.kcfg
+ClassName=GmhSettings
 Mutators=true
 DefaultValueGetters=true
 GenerateProperties=true

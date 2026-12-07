@@ -6,8 +6,8 @@ from dataclasses import fields
 from pathlib import Path
 from unittest import mock
 
-from facelock import config as configuration
-from facelock.config import Config, camel, load, schema, snake
+from gmh import config as configuration
+from gmh.config import Config, camel, load, schema, snake
 
 
 class SchemaTest(unittest.TestCase):
@@ -16,7 +16,7 @@ class SchemaTest(unittest.TestCase):
         defaults = Config()
         for field in fields(Config):
             with self.subTest(field.name):
-                self.assertIn(field.name, entries, "ontbreekt in data/facelock.kcfg")
+                self.assertIn(field.name, entries, "ontbreekt in data/gmh.kcfg")
                 kind, default, _low, _high = entries[field.name]
                 expected = getattr(defaults, field.name)
                 self.assertEqual(configuration.parse_value(field.type, default), expected)
@@ -41,11 +41,11 @@ class LoadTest(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        self.path = Path(directory.name) / "facelockrc"
+        self.path = Path(directory.name) / "gmhrc"
 
     def load(self, text):
         self.path.write_text(text)
-        with self.assertLogs("facelock", "WARNING") if "#warn" in text else _quiet():
+        with self.assertLogs("gmh", "WARNING") if "#warn" in text else _quiet():
             return load(self.path)
 
     def test_reads_kconfig_values(self):
@@ -81,6 +81,34 @@ class LoadTest(unittest.TestCase):
         self.assertEqual(config.width, 640)
         self.assertEqual(config.match_threshold, Config().match_threshold)
         self.assertIn("SoftLock=true", self.path.read_text())
+
+
+class LegacyMigrationTest(unittest.TestCase):
+    """Van voor de naamswijziging: facelockrc en ~/.local/share/facelock."""
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+
+    def test_moves_config_and_faces_once(self):
+        legacy_config = self.root / "facelockrc"
+        legacy_config.write_text("[General]\nNoFaceLockAfter=9\n")
+        legacy_data = self.root / "facelock"
+        (legacy_data / "faces/0123abcd").mkdir(parents=True)
+        new_config, new_data = self.root / "gmhrc", self.root / "share/gmh"
+        configuration.migrate_legacy(new_config, legacy_config, new_data, legacy_data)
+        self.assertIn("NoFaceLockAfter=9", new_config.read_text())
+        self.assertTrue((new_data / "faces/0123abcd").is_dir())
+        self.assertFalse(legacy_data.exists())
+
+    def test_never_overwrites_new_files(self):
+        legacy_config = self.root / "facelockrc"
+        legacy_config.write_text("[General]\nNoFaceLockAfter=9\n")
+        new_config = self.root / "gmhrc"
+        new_config.write_text("[General]\nNoFaceLockAfter=4\n")
+        configuration.migrate_legacy(new_config, legacy_config, self.root / "gmh", self.root / "nope")
+        self.assertIn("NoFaceLockAfter=4", new_config.read_text())
 
 
 class _quiet:

@@ -1,11 +1,11 @@
 <!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
  "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
 <!--
-  Sessiebus: naam org.kde.FaceLock, object /org/kde/FaceLock.
-  Wordt automatisch gestart (D-Bus-activatie via facelock.service).
+  Sessiebus: naam org.kde.GiveMeHead, object /org/kde/GiveMeHead.
+  Wordt automatisch gestart (D-Bus-activatie via gmh.service).
 -->
 <node>
-  <interface name="org.kde.FaceLock">
+  <interface name="org.kde.GiveMeHead">
     <!-- state: starting, active, present, in-view, absent, unknown, faded, locked, paused,
          camera-busy, disabled, no-faces, enrolling -->
     <method name="GetStatus">
@@ -22,7 +22,7 @@
     <method name="Resume">
       <arg name="reply" type="s" direction="out"/>
     </method>
-    <!-- Na wijzigen van ~/.config/facelockrc -->
+    <!-- Na wijzigen van ~/.config/gmhrc -->
     <method name="Reconfigure"/>
 
     <!-- JSON: [{"id", "name", "created", "samples", "thumbnail"}] -->

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installeert gezichtsvergrendeling voor de huidige gebruiker.
+# Installeert Give me Head (GMH) voor de huidige gebruiker.
 #
 #   ./install.sh              alles in je thuismap, geen sudo. De pagina in
 #                             Systeeminstellingen verschijnt na één keer uit- en inloggen.
@@ -21,11 +21,11 @@ esac
 config="${XDG_CONFIG_HOME:-$HOME/.config}"
 data="${XDG_DATA_HOME:-$HOME/.local/share}"
 userprefix="$HOME/.local"
-plugin="lib64/qt6/plugins/plasma/kcms/systemsettings/kcm_facelock.so"
+plugin="lib64/qt6/plugins/plasma/kcms/systemsettings/kcm_gmh.so"
 kcmfiles="$plugin
-share/locale/nl/LC_MESSAGES/kcm_facelock.mo
-share/icons/hicolor/scalable/apps/facelock.svg
-share/applications/kcm_facelock.desktop"
+share/locale/nl/LC_MESSAGES/kcm_gmh.mo
+share/icons/hicolor/scalable/apps/gmh.svg
+share/applications/kcm_gmh.desktop"
 
 remove_kcm() {
     for file in $kcmfiles; do
@@ -34,17 +34,34 @@ remove_kcm() {
             sudo rm -f "/usr/$file"
         fi
     done
-    rm -f "$config/environment.d/90-facelock.conf"
+    rm -f "$config/environment.d/90-gmh.conf"
+}
+
+# De oude installatie van voor de naamswijziging (FaceID / facelock) opruimen.
+# Gezichten en instellingen neemt de dienst zelf over bij de eerste start.
+remove_legacy() {
+    systemctl --user disable --now facelock 2>/dev/null || true
+    rm -f "$config/systemd/user/facelock.service" "$HOME/.local/bin/facelock" \
+          "$data/dbus-1/services/org.kde.FaceLock.service" "$config/environment.d/90-facelock.conf"
+    for file in lib64/qt6/plugins/plasma/kcms/systemsettings/kcm_facelock.so \
+                share/locale/nl/LC_MESSAGES/kcm_facelock.mo \
+                share/icons/hicolor/scalable/apps/facelock.svg \
+                share/applications/kcm_facelock.desktop; do
+        rm -f "$userprefix/$file"
+        if [ -e "/usr/$file" ]; then
+            sudo rm -f "/usr/$file"
+        fi
+    done
 }
 
 if [ "$mode" = uninstall ]; then
-    systemctl --user disable --now facelock 2>/dev/null || true
-    rm -f "$config/systemd/user/facelock.service" "$HOME/.local/bin/facelock" \
-          "$data/dbus-1/services/org.kde.FaceLock.service"
+    systemctl --user disable --now gmh 2>/dev/null || true
+    rm -f "$config/systemd/user/gmh.service" "$HOME/.local/bin/gmh" \
+          "$data/dbus-1/services/org.kde.GiveMeHead.service"
     remove_kcm
     systemctl --user daemon-reload
-    echo "Verwijderd. Je gezichten staan nog in $data/facelock en je instellingen in $config/facelockrc."
-    echo "Ook die weg? rm -rf '$data/facelock' '$config/facelockrc'"
+    echo "Verwijderd. Je gezichten staan nog in $data/gmh en je instellingen in $config/gmhrc."
+    echo "Ook die weg? rm -rf '$data/gmh' '$config/gmhrc'"
     exit 0
 fi
 
@@ -92,24 +109,26 @@ if ! check "$nanodet" "$nanodet_sum"; then
     check "$nanodet" "$nanodet_sum" || { echo "controlesom van $nanodet klopt niet" >&2; exit 1; }
 fi
 
-# --- 3. Dienst, D-Bus-activatie en het commando 'facelock' ---
+remove_legacy
+
+# --- 3. Dienst, D-Bus-activatie en het commando 'gmh' ---
 echo "• Achtergronddienst"
 mkdir -p "$config/systemd/user" "$data/dbus-1/services" "$HOME/.local/bin"
-sed "s|@PROJECT@|$project|g" facelock.service.in > "$config/systemd/user/facelock.service"
-cat > "$data/dbus-1/services/org.kde.FaceLock.service" <<EOF
+sed "s|@PROJECT@|$project|g" gmh.service.in > "$config/systemd/user/gmh.service"
+cat > "$data/dbus-1/services/org.kde.GiveMeHead.service" <<EOF
 [D-BUS Service]
-Name=org.kde.FaceLock
+Name=org.kde.GiveMeHead
 Exec=/bin/false
-SystemdService=facelock.service
+SystemdService=gmh.service
 EOF
 # De sessiebus leest nieuwe service-bestanden pas na een herlaadopdracht.
 gdbus call --session -d org.freedesktop.DBus -o /org/freedesktop/DBus \
     -m org.freedesktop.DBus.ReloadConfig >/dev/null 2>&1 || true
-cat > "$HOME/.local/bin/facelock" <<EOF
+cat > "$HOME/.local/bin/gmh" <<EOF
 #!/bin/sh
-PYTHONPATH="$project" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 exec "$project/.venv/bin/python" -m facelock "\$@"
+PYTHONPATH="$project" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 exec "$project/.venv/bin/python" -m gmh "\$@"
 EOF
-chmod 755 "$HOME/.local/bin/facelock"
+chmod 755 "$HOME/.local/bin/gmh"
 
 # --- 4. De pagina in Systeeminstellingen ---
 echo "• Systeeminstellingen-module bouwen"
@@ -126,10 +145,10 @@ elif command -v podman >/dev/null; then
     fedora=$(. /etc/os-release && echo "$VERSION_ID")
     echo "  (in een Fedora $fedora-container, je systeem blijft schoon)"
     mkdir -p "$build"
-    podman build -t facelock-kcm-build --build-arg FEDORA="$fedora" -f kcm/Containerfile kcm \
+    podman build -t gmh-kcm-build --build-arg FEDORA="$fedora" -f kcm/Containerfile kcm \
         >"$build/container.log" 2>&1 || { tail -20 "$build/container.log" >&2; exit 1; }
     host_qt=$(rpm -q --qf '%{VERSION}' qt6-qtbase | cut -d. -f1,2)
-    box_qt=$(podman run --rm facelock-kcm-build rpm -q --qf '%{VERSION}' qt6-qtbase | cut -d. -f1,2)
+    box_qt=$(podman run --rm gmh-kcm-build rpm -q --qf '%{VERSION}' qt6-qtbase | cut -d. -f1,2)
     if [ "$host_qt" != "$box_qt" ]; then
         echo "  Qt in de container ($box_qt) wijkt af van je systeem ($host_qt)." >&2
         echo "  Werk je systeem bij (sudo dnf upgrade) en probeer het opnieuw." >&2
@@ -137,7 +156,7 @@ elif command -v podman >/dev/null; then
     fi
     mkdir -p "$build"
     # label=disable: SELinux-labels van je bestanden blijven zoals ze zijn (geen :Z-herlabeling).
-    podman run --rm --security-opt label=disable -v "$project:/src:ro" -v "$build:/build" facelock-kcm-build sh -c \
+    podman run --rm --security-opt label=disable -v "$project:/src:ro" -v "$build:/build" gmh-kcm-build sh -c \
         'cmake -S /src/kcm -B /build/podman -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=OFF >/dev/null &&
          cmake --build /build/podman >/dev/null && DESTDIR=/build/stage cmake --install /build/podman >/dev/null'
 else
@@ -159,20 +178,20 @@ else
     # Plasma laadt modules uit je thuismap alleen met dit pad (geldt vanaf de volgende login).
     mkdir -p "$config/environment.d"
     echo "QT_PLUGIN_PATH=$userprefix/lib64/qt6/plugins\${QT_PLUGIN_PATH:+:\$QT_PLUGIN_PATH}" \
-        > "$config/environment.d/90-facelock.conf"
+        > "$config/environment.d/90-gmh.conf"
 fi
 command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1 || true
 
 # --- 5. Starten ---
 systemctl --user daemon-reload
-systemctl --user enable facelock >/dev/null 2>&1
-systemctl --user restart facelock
+systemctl --user enable gmh >/dev/null 2>&1
+systemctl --user restart gmh
 
 echo
-echo "Klaar. Open Systeeminstellingen > Beveiliging & privacy > Gezichtsherkenning"
+echo "Klaar. Open Systeeminstellingen > Beveiliging & privacy > Give me Head"
 echo "en kies ‘Gezicht toevoegen’. Zonder ingesteld gezicht lockt er niets."
 if [ "$mode" = user ]; then
     echo
     echo "Log één keer uit en weer in om de pagina te zien. Of open hem nu meteen met:"
-    echo "  QT_PLUGIN_PATH=$userprefix/lib64/qt6/plugins systemsettings kcm_facelock"
+    echo "  QT_PLUGIN_PATH=$userprefix/lib64/qt6/plugins systemsettings kcm_gmh"
 fi

@@ -1,5 +1,5 @@
 /*
- * System Settings > Security & Privacy > Face Recognition
+ * System Settings > Security & Privacy > Give me Head
  */
 import QtQuick
 import QtQuick.Controls as QQC2
@@ -40,7 +40,7 @@ KCM.SimpleKCM {
         renameDialog.open()
     }
 
-    // systemsettings kcm_facelock --args add   opens "Add Face" right away;
+    // systemsettings kcm_gmh --args add   opens "Add Face" right away;
     //                              --args scan  also starts scanning.
     Component.onCompleted: {
         if (kcm.startAction === "add" || kcm.startAction === "scan") {
@@ -56,7 +56,7 @@ KCM.SimpleKCM {
             Layout.margins: Kirigami.Units.smallSpacing
             visible: !daemon.available && !daemon.loading && root.featureOn
             type: Kirigami.MessageType.Error
-            text: daemon.error || i18n("The Face Lock background service is not reachable.")
+            text: daemon.error || i18n("The Give me Head background service is not reachable.")
             actions: Kirigami.Action {
                 icon.name: "view-refresh"
                 text: i18n("Try Again")
@@ -68,7 +68,7 @@ KCM.SimpleKCM {
             Layout.margins: Kirigami.Units.smallSpacing
             visible: daemon.available && !root.hasFaces && root.featureOn
             type: Kirigami.MessageType.Information
-            text: i18n("Set up your face to start using Face Lock.")
+            text: i18n("Set up your face to start using Give me Head.")
             actions: Kirigami.Action {
                 icon.name: "list-add"
                 text: i18n("Add Face…")
@@ -80,7 +80,7 @@ KCM.SimpleKCM {
             Layout.margins: Kirigami.Units.smallSpacing
             visible: daemon.available && daemon.state === "camera-busy"
             type: Kirigami.MessageType.Warning
-            text: i18n("Another app is using the camera. Face Lock waits until it is free again.")
+            text: i18n("Another app is using the camera. Give me Head waits until it is free again.")
         }
         Kirigami.InlineMessage {
             Layout.fillWidth: true
@@ -390,7 +390,7 @@ KCM.SimpleKCM {
             wrapMode: Text.Wrap
             font: Kirigami.Theme.smallFont
             color: Kirigami.Theme.disabledTextColor
-            text: i18n("Face Lock is a convenience, not full security: a photo of you can be recognized. Keep the regular screen lock enabled. Images never leave this computer.")
+            text: i18n("Give me Head is a convenience, not full security: a photo of you can be recognized. Keep the regular screen lock enabled. Images never leave this computer.")
         }
     }
 

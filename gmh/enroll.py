@@ -21,7 +21,7 @@ import numpy as np
 
 from .vision import DETECT_WIDTH, CameraError, brightness, sharpness
 
-log = logging.getLogger("facelock")
+log = logging.getLogger("gmh")
 
 TICKS = 48
 SECTORS = 8

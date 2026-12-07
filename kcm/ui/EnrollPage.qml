@@ -4,7 +4,7 @@ import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCM
-import org.kde.private.kcms.facelock
+import org.kde.private.kcms.gmh
 
 // Scanning a face: introduction, live camera image with the ring, and the result.
 KCM.SimpleKCM {
@@ -160,7 +160,7 @@ KCM.SimpleKCM {
                 anchors.centerIn: parent
                 width: disc.width * 0.42
                 height: width
-                source: "facelock"
+                source: "gmh"
                 opacity: page.stage === "intro" ? 1 : 0
                 scale: page.stage === "intro" ? 1 : 0.6
                 Behavior on opacity { NumberAnimation { duration: 250 } }
@@ -340,7 +340,7 @@ KCM.SimpleKCM {
             wrapMode: Text.Wrap
             font: Kirigami.Theme.smallFont
             color: Kirigami.Theme.disabledTextColor
-            text: i18n("Face Lock is paused while scanning. Only cropped faces of 112×112 pixels are stored, on this computer.")
+            text: i18n("Give me Head is paused while scanning. Only cropped faces of 112×112 pixels are stored, on this computer.")
         }
     }
 }

@@ -9,50 +9,50 @@
 
 #include "daemon.h"
 #include "enrollment.h"
-#include "facelocksettings.h"
+#include "gmhsettings.h"
 #include "previewitem.h"
 
-K_PLUGIN_CLASS_WITH_JSON(KCMFaceLock, "kcm_facelock.json")
+K_PLUGIN_CLASS_WITH_JSON(KCMGmh, "kcm_gmh.json")
 
-KCMFaceLock::KCMFaceLock(QObject *parent, const KPluginMetaData &data, const QVariantList &args)
+KCMGmh::KCMGmh(QObject *parent, const KPluginMetaData &data, const QVariantList &args)
     : KQuickManagedConfigModule(parent, data)
-    , m_settings(new FaceLockSettings(this))
-    , m_daemon(new FaceLockDaemon(this))
+    , m_settings(new GmhSettings(this))
+    , m_daemon(new GmhDaemon(this))
     , m_enrollment(new Enrollment(this))
 {
-    const char *uri = "org.kde.private.kcms.facelock";
-    qmlRegisterAnonymousType<FaceLockSettings>(uri, 1);
-    qmlRegisterAnonymousType<FaceLockDaemon>(uri, 1);
+    const char *uri = "org.kde.private.kcms.gmh";
+    qmlRegisterAnonymousType<GmhSettings>(uri, 1);
+    qmlRegisterAnonymousType<GmhDaemon>(uri, 1);
     qmlRegisterAnonymousType<Enrollment>(uri, 1);
     qmlRegisterType<CameraPreview>(uri, 1, 0, "CameraPreview");
 
     setButtons(Apply | Default);
 
-    // systemsettings kcm_facelock --args add
+    // systemsettings kcm_gmh --args add
     if (!args.isEmpty()) {
         m_startAction = args.first().toString();
     }
 
     // Na een geslaagde scan de gezichtenlijst bijwerken, ook als het signaal later komt.
-    connect(m_enrollment, &Enrollment::finished, m_daemon, &FaceLockDaemon::refreshFaces);
+    connect(m_enrollment, &Enrollment::finished, m_daemon, &GmhDaemon::refreshFaces);
 }
 
-FaceLockSettings *KCMFaceLock::settings() const
+GmhSettings *KCMGmh::settings() const
 {
     return m_settings;
 }
 
-FaceLockDaemon *KCMFaceLock::daemon() const
+GmhDaemon *KCMGmh::daemon() const
 {
     return m_daemon;
 }
 
-Enrollment *KCMFaceLock::enrollment() const
+Enrollment *KCMGmh::enrollment() const
 {
     return m_enrollment;
 }
 
-QString KCMFaceLock::userName() const
+QString KCMGmh::userName() const
 {
     // Volledige naam zoals Plasma hem toont, anders de loginnaam.
     if (const passwd *entry = getpwuid(getuid())) {
@@ -62,12 +62,12 @@ QString KCMFaceLock::userName() const
     return QString();
 }
 
-QString KCMFaceLock::startAction() const
+QString KCMGmh::startAction() const
 {
     return m_startAction;
 }
 
-void KCMFaceLock::save()
+void KCMGmh::save()
 {
     KQuickManagedConfigModule::save();
     m_daemon->reconfigure();

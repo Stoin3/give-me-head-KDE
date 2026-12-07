@@ -1,17 +1,17 @@
 [Unit]
-Description=Gezichtsvergrendeling: lockt het scherm als je wegloopt
+Description=Give me Head (GMH): lockt het scherm als je wegloopt
 PartOf=graphical-session.target
 After=graphical-session.target
 
 [Service]
 # Klaar zodra de D-Bus-naam er is; Systeeminstellingen start de dienst zo nodig zelf.
 Type=dbus
-BusName=org.kde.FaceLock
+BusName=org.kde.GiveMeHead
 Environment="PYTHONPATH=@PROJECT@"
 Environment=OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONUNBUFFERED=1
-ExecStart="@PROJECT@/.venv/bin/python" -m facelock run
+ExecStart="@PROJECT@/.venv/bin/python" -m gmh run
 # Wordt de dienst gekild tijdens een zachte lock, dan alsnog echt locken.
-ExecStopPost="@PROJECT@/.venv/bin/python" -m facelock after-stop
+ExecStopPost="@PROJECT@/.venv/bin/python" -m gmh after-stop
 Restart=on-failure
 RestartSec=5
 # Noodrem: ook bij een bug nooit meer dan een halve core.

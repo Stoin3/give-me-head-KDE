@@ -19,7 +19,7 @@ from .softlock import OverlayHandle, SystemWatcher
 from .store import FaceStore, default_name
 from .vision import Bodies, Camera, CameraError, Faces, turned
 
-log = logging.getLogger("facelock")
+log = logging.getLogger("gmh")
 
 DISABLED_EXIT_AFTER = 120  # uitgeschakeld en niemand bezig: dienst stopt (D-Bus start hem weer)
 MIN_BODY_WIDTH = 40  # detectiepixels (320 breed): kleiner is iemand ver weg
@@ -418,7 +418,7 @@ class Daemon:
         return f"onbekend commando: {command}"
 
     def reconfigure(self):
-        """~/.config/facelockrc opnieuw lezen (na Toepassen in Systeeminstellingen)."""
+        """~/.config/gmhrc opnieuw lezen (na Toepassen in Systeeminstellingen)."""
         self.refuse_during_soft("reconfigure")
         old, new = self.config, configuration.load()
         self.config = new

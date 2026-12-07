@@ -11,12 +11,12 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from facelock import control, daemon, overlay, session
+from gmh import control, daemon, overlay, session
 
-_runtime = Path(tempfile.mkdtemp(prefix="facelock-test-"))
+_runtime = Path(tempfile.mkdtemp(prefix="gmh-test-"))
 atexit.register(shutil.rmtree, _runtime, ignore_errors=True)
-control.SOFT_MARKER = _runtime / "facelock.softlock"
-control.PAUSE_FLAG = _runtime / "facelock.paused"
+control.SOFT_MARKER = _runtime / "gmh.softlock"
+control.PAUSE_FLAG = _runtime / "gmh.paused"
 
 
 def _forbidden(*_args, **_kwargs):

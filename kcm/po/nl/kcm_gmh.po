@@ -1,14 +1,14 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: kcm_facelock\n"
+"Project-Id-Version: kcm_gmh\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "The Face Lock background service is not responding."
-msgstr "De achtergronddienst van gezichtsvergrendeling reageert niet."
+msgid "The Give me Head background service is not responding."
+msgstr "De achtergronddienst van Give me Head reageert niet."
 
 msgid "This is not possible while the screen is faded or locked."
 msgstr "Dit kan niet terwijl het scherm vervaagd of vergrendeld is."
@@ -147,7 +147,7 @@ msgstr "Klaar"
 msgid "Cancel"
 msgstr "Annuleren"
 
-msgid "Face Lock is paused while scanning. Only cropped faces of 112×112 pixels are stored, on this computer."
+msgid "Give me Head is paused while scanning. Only cropped faces of 112×112 pixels are stored, on this computer."
 msgstr "Tijdens het inscannen staat de vergrendeling even uit. Alleen uitgesneden gezichten van 112×112 pixels worden opgeslagen, op deze computer."
 
 msgid "%1 sample"
@@ -172,19 +172,19 @@ msgstr "Naam wijzigen"
 msgid "Remove"
 msgstr "Verwijderen"
 
-msgctxt "Face Lock status"
+msgctxt "GMH status"
 msgid "Off"
 msgstr "Uit"
 
-msgctxt "Face Lock status"
+msgctxt "GMH status"
 msgid "Connecting…"
 msgstr "Bezig met verbinden…"
 
-msgctxt "Face Lock status"
+msgctxt "GMH status"
 msgid "Not reachable"
 msgstr "Niet bereikbaar"
 
-msgctxt "Face Lock status"
+msgctxt "GMH status"
 msgid "Active: you are recognized"
 msgstr "Actief: je wordt herkend"
 
@@ -194,52 +194,52 @@ msgstr "Ontgrendeld blijven zolang je in beeld bent"
 msgid "Looking away, looking down or leaning out of view does not count as gone, as long as your head or body stays where you were. Someone else looking at the screen still locks it."
 msgstr "Wegkijken, omlaag kijken of even opzij leunen telt niet als weg, zolang je hoofd of lichaam op je plek blijft. Kijkt iemand anders naar het scherm, dan lockt hij nog steeds."
 
-msgctxt "Face Lock status"
+msgctxt "GMH status"
 msgid "Active: you are in view, face not visible"
 msgstr "Actief: je bent in beeld, gezicht niet zichtbaar"
 
-msgctxt "Face Lock status"
+msgctxt "GMH status"
 msgid "Active: nobody in view"
 msgstr "Actief: niemand in beeld"
 
-msgctxt "Face Lock status"
+msgctxt "GMH status"
 msgid "Active: unknown face in view"
 msgstr "Actief: onbekend gezicht in beeld"
 
-msgctxt "Face Lock status"
+msgctxt "GMH status"
 msgid "Screen faded"
 msgstr "Scherm vervaagd"
 
-msgctxt "Face Lock status"
+msgctxt "GMH status"
 msgid "Screen locked, camera off"
 msgstr "Scherm vergrendeld, camera uit"
 
-msgctxt "Face Lock status"
+msgctxt "GMH status"
 msgid "Paused, camera off"
 msgstr "Gepauzeerd, camera uit"
 
-msgctxt "Face Lock status"
+msgctxt "GMH status"
 msgid "Waiting for the camera"
 msgstr "Wacht op de camera"
 
-msgctxt "Face Lock status"
+msgctxt "GMH status"
 msgid "No face set up yet"
 msgstr "Nog geen gezicht ingesteld"
 
-msgctxt "Face Lock status"
+msgctxt "GMH status"
 msgid "Scanning a face"
 msgstr "Gezicht wordt ingescand"
 
-msgctxt "Face Lock status"
+msgctxt "GMH status"
 msgid "Starting…"
 msgstr "Bezig met starten…"
 
-msgctxt "Face Lock status"
+msgctxt "GMH status"
 msgid "Active"
 msgstr "Actief"
 
-msgid "Face Lock"
-msgstr "Gezichtsvergrendeling"
+msgid "Give me Head"
+msgstr "Give me Head"
 
 msgid "Resume"
 msgstr "Hervatten"
@@ -253,23 +253,23 @@ msgstr "Weer controleren of je achter de computer zit"
 msgid "Stop checking for now and release the camera, for example for a video call. Stays paused until you resume or restart."
 msgstr "Tijdelijk niet controleren en de camera vrijgeven, bijvoorbeeld voor een videogesprek. Blijft zo tot je hervat of opnieuw opstart."
 
-msgid "Enable Face Lock"
-msgstr "Gezichtsvergrendeling inschakelen"
+msgid "Enable Give me Head"
+msgstr "Give me Head inschakelen"
 
 msgid "Face %1"
 msgstr "Gezicht %1"
 
-msgid "The Face Lock background service is not reachable."
-msgstr "De achtergronddienst van gezichtsvergrendeling is niet bereikbaar."
+msgid "The Give me Head background service is not reachable."
+msgstr "De achtergronddienst van Give me Head is niet bereikbaar."
 
-msgid "Set up your face to start using Face Lock."
+msgid "Set up your face to start using Give me Head."
 msgstr "Stel je gezicht in om gezichtsvergrendeling te gebruiken."
 
 msgid "Add Face…"
 msgstr "Gezicht toevoegen…"
 
-msgid "Another app is using the camera. Face Lock waits until it is free again."
-msgstr "Een andere app gebruikt de camera. Gezichtsvergrendeling wacht tot hij weer vrij is."
+msgid "Another app is using the camera. Give me Head waits until it is free again."
+msgstr "Een andere app gebruikt de camera. Give me Head wacht tot hij weer vrij is."
 
 msgid "Faces"
 msgstr "Gezichten"
@@ -380,8 +380,8 @@ msgstr "Aanbevolen."
 msgid "Camera:"
 msgstr "Camera:"
 
-msgid "Face Lock is a convenience, not full security: a photo of you can be recognized. Keep the regular screen lock enabled. Images never leave this computer."
-msgstr "Gezichtsvergrendeling is een gemak, geen volledige beveiliging: een foto van jou kan worden herkend. Laat de gewone schermvergrendeling aanstaan. Beelden verlaten deze computer nooit."
+msgid "Give me Head is a convenience, not full security: a photo of you can be recognized. Keep the regular screen lock enabled. Images never leave this computer."
+msgstr "Give me Head is een gemak, geen volledige beveiliging: een foto van jou kan worden herkend. Laat de gewone schermvergrendeling aanstaan. Beelden verlaten deze computer nooit."
 
 msgid "Remove “%1”?"
 msgstr "“%1” verwijderen?"

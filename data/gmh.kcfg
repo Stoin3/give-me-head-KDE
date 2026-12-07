@@ -2,13 +2,13 @@
 <!--
   Eén schema voor alles: de Systeeminstellingen-module genereert hier zijn
   instellingenklasse uit (KConfigXT) en de Python-dienst leest er de grenzen uit.
-  De standaardwaarden moeten gelijk zijn aan facelock/config.py (een test bewaakt dat).
-  Opgeslagen in ~/.config/facelockrc. Tijden in seconden.
+  De standaardwaarden moeten gelijk zijn aan gmh/config.py (een test bewaakt dat).
+  Opgeslagen in ~/.config/gmhrc. Tijden in seconden.
 -->
 <kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
-  <kcfgfile name="facelockrc"/>
+  <kcfgfile name="gmhrc"/>
   <group name="General">
     <entry name="Enabled" type="Bool">
       <label>Scherm vergrendelen als je wegloopt</label>

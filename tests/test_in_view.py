@@ -2,8 +2,8 @@
 
 import unittest
 
-from facelock.config import Config
-from facelock.policy import IN_VIEW, NO_FACE, OWNER, UNKNOWN, Policy
+from gmh.config import Config
+from gmh.policy import IN_VIEW, NO_FACE, OWNER, UNKNOWN, Policy
 
 from test_softlock import (ME, ME_LOOKING_AWAY, STRANGER, DaemonFixture, FakeBodies,
                             soft_config)

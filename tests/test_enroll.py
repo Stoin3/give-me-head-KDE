@@ -12,10 +12,10 @@ from pathlib import Path
 import numpy as np
 from gi.repository import GLib
 
-from facelock import enroll
-from facelock.config import Config
-from facelock.enroll import TICKS, EnrollmentSession, Scan, head_pose, select_consistent, unpack
-from facelock.store import FaceStore
+from gmh import enroll
+from gmh.config import Config
+from gmh.enroll import TICKS, EnrollmentSession, Scan, head_pose, select_consistent, unpack
+from gmh.store import FaceStore
 
 SIZE = (320, 240)
 

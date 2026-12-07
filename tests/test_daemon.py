@@ -3,10 +3,10 @@
 import unittest
 from unittest import mock
 
-from facelock import daemon as daemon_module
-from facelock.config import Config
-from facelock.policy import NO_FACE, UNKNOWN, classify
-from facelock.service import STATE_CODES, Refused
+from gmh import daemon as daemon_module
+from gmh.config import Config
+from gmh.policy import NO_FACE, UNKNOWN, classify
+from gmh.service import STATE_CODES, Refused
 from tests.test_softlock import ME, STRANGER, DaemonFixture, soft_config
 
 

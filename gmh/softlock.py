@@ -9,7 +9,7 @@ from gi.repository import Gio, GLib
 
 from .session import session_id
 
-log = logging.getLogger("facelock")
+log = logging.getLogger("gmh")
 
 READY_TIMEOUT_MS = 3000
 PING_INTERVAL_MS = 1000
@@ -28,7 +28,7 @@ class OverlayHandle:
         self.closed = False
         self.buffer = b""
         self.process = subprocess.Popen(
-            command or [sys.executable, "-m", "facelock", "overlay"],
+            command or [sys.executable, "-m", "gmh", "overlay"],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0,
         )
         os.set_blocking(self.process.stdin.fileno(), False)
@@ -143,7 +143,7 @@ class SystemWatcher:
             return
         reply, descriptors = self.bus.call_with_unix_fd_list_sync(
             self.LOGIN, "/org/freedesktop/login1", self.MANAGER, "Inhibit",
-            GLib.Variant("(ssss)", ("sleep", "facelock", "locken voor slaapstand", "delay")),
+            GLib.Variant("(ssss)", ("sleep", "gmh", "locken voor slaapstand", "delay")),
             GLib.VariantType("(h)"), Gio.DBusCallFlags.NONE, 2000, None, None,
         )
         self.inhibit_fd = descriptors.get(reply.unpack()[0])

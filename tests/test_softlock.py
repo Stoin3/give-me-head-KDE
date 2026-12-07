@@ -11,11 +11,11 @@ from unittest import mock
 
 from gi.repository import GLib
 
-from facelock import daemon as daemon_module
-from facelock import overlay, softlock
-from facelock.config import Config
-from facelock.policy import NO_FACE, OWNER, UNKNOWN, Policy, SoftLock, classify
-from facelock.vision import CameraError
+from gmh import daemon as daemon_module
+from gmh import overlay, softlock
+from gmh.config import Config
+from gmh.policy import NO_FACE, OWNER, UNKNOWN, Policy, SoftLock, classify
+from gmh.vision import CameraError
 
 NEAR = (100.0, 60.0, 80.0, 100.0)
 FAR = (100.0, 60.0, 34.0, 42.0)

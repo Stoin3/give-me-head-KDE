@@ -1,8 +1,8 @@
-"""Configuratie in KDE-formaat: ~/.config/facelockrc, groep [General].
+"""Configuratie in KDE-formaat: ~/.config/gmhrc, groep [General].
 
 De Systeeminstellingen-module schrijft dit bestand (via KConfigXT) en vraagt de
 dienst daarna over D-Bus om het opnieuw te lezen. De grenzen komen uit
-data/facelock.kcfg, hetzelfde schema dat de module gebruikt. Een ongeldige waarde
+data/gmh.kcfg, hetzelfde schema dat de module gebruikt. Een ongeldige waarde
 laat de dienst niet stoppen (dan zou er niets meer bewaakt worden): hij wordt
 begrensd en er komt een waarschuwing in de log.
 """
@@ -15,14 +15,18 @@ import xml.etree.ElementTree as ElementTree
 from dataclasses import dataclass, fields
 from pathlib import Path
 
-log = logging.getLogger("facelock")
+log = logging.getLogger("gmh")
 
 PROJECT = Path(__file__).resolve().parent.parent
-SCHEMA_PATH = PROJECT / "data/facelock.kcfg"
+SCHEMA_PATH = PROJECT / "data/gmh.kcfg"
 CONFIG_HOME = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
-CONFIG_PATH = CONFIG_HOME / "facelockrc"
+CONFIG_PATH = CONFIG_HOME / "gmhrc"
+DATA_HOME = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
+FACES_DIR = DATA_HOME / "gmh/faces"
+# Van voor de naamswijziging (FaceID/facelock): wordt eenmalig overgenomen.
+LEGACY_CONFIG_PATH = CONFIG_HOME / "facelockrc"
+LEGACY_DATA_DIR = DATA_HOME / "facelock"
 OLD_CONFIG_PATH = CONFIG_HOME / "facelock/config.toml"
-FACES_DIR = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "facelock/faces"
 GROUP = "General"
 OVERLAY_STYLES = ("blur", "opaque")
 LOG_LEVELS = ("INFO", "DEBUG")
@@ -135,7 +139,24 @@ def read_group(path, group=GROUP):
     return values
 
 
+def migrate_legacy(config_path=CONFIG_PATH, legacy_config=LEGACY_CONFIG_PATH,
+                   data_dir=FACES_DIR.parent, legacy_data=LEGACY_DATA_DIR):
+    """Eenmalig: instellingen en gezichten van 'facelock' overnemen naar 'gmh'."""
+    try:
+        if not Path(config_path).exists() and Path(legacy_config).is_file():
+            write_atomic(config_path, Path(legacy_config).read_text(errors="replace"))
+            log.info("instellingen overgenomen van %s", legacy_config)
+        if not Path(data_dir).exists() and Path(legacy_data).is_dir():
+            Path(data_dir).parent.mkdir(parents=True, exist_ok=True)
+            os.rename(legacy_data, data_dir)
+            log.info("gezichten verplaatst van %s naar %s", legacy_data, data_dir)
+    except OSError as error:
+        log.warning("oude gegevens van facelock niet over te nemen: %s", error)
+
+
 def load(path=CONFIG_PATH, schema_path=SCHEMA_PATH):
+    if path == CONFIG_PATH:
+        migrate_legacy()
     if not Path(path).exists() and OLD_CONFIG_PATH.exists() and path == CONFIG_PATH:
         migrate_toml(OLD_CONFIG_PATH, path)
     config = Config()

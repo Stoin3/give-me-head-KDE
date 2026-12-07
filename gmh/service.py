@@ -1,4 +1,4 @@
-"""D-Bus-interface org.kde.FaceLock op de sessiebus (zie data/org.kde.FaceLock.xml).
+"""D-Bus-interface org.kde.GiveMeHead op de sessiebus (zie data/org.kde.GiveMeHead.xml).
 
 Alleen processen van dezelfde gebruiker kunnen de sessiebus gebruiken. Wat de
 zachte lock zou kunnen omzeilen, weigert de dienst tijdens een zachte lock (en
@@ -12,12 +12,12 @@ from gi.repository import Gio, GLib
 
 from .config import PROJECT
 
-log = logging.getLogger("facelock")
+log = logging.getLogger("gmh")
 
-NAME = "org.kde.FaceLock"
-PATH = "/org/kde/FaceLock"
-INTERFACE = "org.kde.FaceLock"
-ERROR = "org.kde.FaceLock.Error"
+NAME = "org.kde.GiveMeHead"
+PATH = "/org/kde/GiveMeHead"
+INTERFACE = "org.kde.GiveMeHead"
+ERROR = "org.kde.GiveMeHead.Error"
 
 # Interne statussen (Nederlands, zoals in de log) naar vaste codes voor de module.
 STATE_CODES = {
@@ -49,7 +49,7 @@ class Service:
 
     def start(self):
         """Registreer het object en claim de naam. SystemExit als hij al draait."""
-        info = Gio.DBusNodeInfo.new_for_xml((PROJECT / "data/org.kde.FaceLock.xml").read_text())
+        info = Gio.DBusNodeInfo.new_for_xml((PROJECT / "data/org.kde.GiveMeHead.xml").read_text())
         self.connection = Gio.bus_get_sync(Gio.BusType.SESSION)
         self.registration = self.connection.register_object(
             PATH, info.interfaces[0], self._on_call, None, None)
@@ -60,7 +60,7 @@ class Service:
         ).unpack()[0]
         if reply not in (1, 4):  # primaire eigenaar / al eigenaar
             self.stop()
-            raise SystemExit("facelock draait al (stop eerst: systemctl --user stop facelock)")
+            raise SystemExit("gmh draait al (stop eerst: systemctl --user stop gmh)")
 
     def stop(self):
         if self.connection is None:

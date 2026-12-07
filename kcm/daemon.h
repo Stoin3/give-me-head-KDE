@@ -6,9 +6,9 @@
 class QDBusPendingCallWatcher;
 class QDBusServiceWatcher;
 
-// De achtergronddienst org.kde.FaceLock. Alle aanroepen zijn asynchroon; een
+// De achtergronddienst org.kde.GiveMeHead. Alle aanroepen zijn asynchroon; een
 // aanroep start de dienst zo nodig (D-Bus-activatie).
-class FaceLockDaemon : public QObject
+class GmhDaemon : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(bool available READ available NOTIFY statusChanged)
@@ -21,7 +21,7 @@ class FaceLockDaemon : public QObject
     Q_PROPERTY(QVariantList cameras READ cameras NOTIFY camerasChanged)
 
 public:
-    explicit FaceLockDaemon(QObject *parent = nullptr);
+    explicit GmhDaemon(QObject *parent = nullptr);
 
     bool available() const { return m_available; }
     bool loading() const { return m_loading; }

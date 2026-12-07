@@ -7,5 +7,5 @@ import os
 from pathlib import Path
 
 RUNTIME = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}"))
-PAUSE_FLAG = RUNTIME / "facelock.paused"  # blijft staan tot 'resume' of herstart van de laptop
-SOFT_MARKER = RUNTIME / "facelock.softlock"  # bestaat zolang een zachte lock niet is afgerond
+PAUSE_FLAG = RUNTIME / "gmh.paused"  # blijft staan tot 'resume' of herstart van de laptop
+SOFT_MARKER = RUNTIME / "gmh.softlock"  # bestaat zolang een zachte lock niet is afgerond

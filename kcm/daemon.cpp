@@ -12,27 +12,27 @@
 
 namespace
 {
-const QString Service = QStringLiteral("org.kde.FaceLock");
-const QString Path = QStringLiteral("/org/kde/FaceLock");
-const QString Interface = QStringLiteral("org.kde.FaceLock");
+const QString Service = QStringLiteral("org.kde.GiveMeHead");
+const QString Path = QStringLiteral("/org/kde/GiveMeHead");
+const QString Interface = QStringLiteral("org.kde.GiveMeHead");
 
 QVariantList parseJson(const QString &json)
 {
     return QJsonDocument::fromJson(json.toUtf8()).array().toVariantList();
 }
 
-// "GDBus.Error:org.kde.FaceLock.Error.Refused: geweigerd: ..." -> leesbare tekst
+// "GDBus.Error:org.kde.GiveMeHead.Error.Refused: geweigerd: ..." -> leesbare tekst
 QString readable(const QDBusError &error)
 {
     QString message = error.message();
     if (error.type() == QDBusError::ServiceUnknown || error.type() == QDBusError::NoReply
         || error.type() == QDBusError::Timeout || error.type() == QDBusError::Disconnected) {
-        return i18n("The Face Lock background service is not responding.");
+        return i18n("The Give me Head background service is not responding.");
     }
-    if (error.name() == QLatin1String("org.kde.FaceLock.Error.Refused")) {
+    if (error.name() == QLatin1String("org.kde.GiveMeHead.Error.Refused")) {
         return i18n("This is not possible while the screen is faded or locked.");
     }
-    if (error.name() == QLatin1String("org.kde.FaceLock.Error.NotFound")) {
+    if (error.name() == QLatin1String("org.kde.GiveMeHead.Error.NotFound")) {
         return i18n("This face no longer exists.");
     }
     if (!message.isEmpty()) {
@@ -42,7 +42,7 @@ QString readable(const QDBusError &error)
 }
 }
 
-FaceLockDaemon::FaceLockDaemon(QObject *parent)
+GmhDaemon::GmhDaemon(QObject *parent)
     : QObject(parent)
     , m_watcher(new QDBusServiceWatcher(Service, QDBusConnection::sessionBus(), QDBusServiceWatcher::WatchForOwnerChange, this))
 {
@@ -62,7 +62,7 @@ FaceLockDaemon::FaceLockDaemon(QObject *parent)
     refresh();
 }
 
-void FaceLockDaemon::call(const QString &method, const QVariantList &args, std::function<void(QDBusPendingCallWatcher *)> done)
+void GmhDaemon::call(const QString &method, const QVariantList &args, std::function<void(QDBusPendingCallWatcher *)> done)
 {
     QDBusMessage message = QDBusMessage::createMethodCall(Service, Path, Interface, method);
     message.setArguments(args);
@@ -83,7 +83,7 @@ void FaceLockDaemon::call(const QString &method, const QVariantList &args, std::
     });
 }
 
-void FaceLockDaemon::refresh()
+void GmhDaemon::refresh()
 {
     call(QStringLiteral("GetStatus"), {}, [this](QDBusPendingCallWatcher *watcher) {
         QDBusPendingReply<QString, QString, bool> reply = *watcher;
@@ -99,7 +99,7 @@ void FaceLockDaemon::refresh()
     });
 }
 
-void FaceLockDaemon::refreshFaces()
+void GmhDaemon::refreshFaces()
 {
     call(QStringLiteral("ListFaces"), {}, [this](QDBusPendingCallWatcher *watcher) {
         QDBusPendingReply<QString> reply = *watcher;
@@ -108,7 +108,7 @@ void FaceLockDaemon::refreshFaces()
     });
 }
 
-void FaceLockDaemon::onStatusChanged(const QString &state, const QString &text, bool paused)
+void GmhDaemon::onStatusChanged(const QString &state, const QString &text, bool paused)
 {
     m_available = true;
     m_loading = false;
@@ -118,34 +118,34 @@ void FaceLockDaemon::onStatusChanged(const QString &state, const QString &text, 
     Q_EMIT statusChanged();
 }
 
-void FaceLockDaemon::onFacesChanged()
+void GmhDaemon::onFacesChanged()
 {
     refreshFaces();
 }
 
-void FaceLockDaemon::setPaused(bool paused)
+void GmhDaemon::setPaused(bool paused)
 {
     call(paused ? QStringLiteral("Pause") : QStringLiteral("Resume"), {});
 }
 
-void FaceLockDaemon::renameFace(const QString &id, const QString &name)
+void GmhDaemon::renameFace(const QString &id, const QString &name)
 {
     call(QStringLiteral("RenameFace"), {id, name});
 }
 
-void FaceLockDaemon::removeFace(const QString &id)
+void GmhDaemon::removeFace(const QString &id)
 {
     call(QStringLiteral("RemoveFace"), {id});
 }
 
-void FaceLockDaemon::reconfigure()
+void GmhDaemon::reconfigure()
 {
     call(QStringLiteral("Reconfigure"), {}, [this](QDBusPendingCallWatcher *) {
         refresh();
     });
 }
 
-void FaceLockDaemon::setError(const QString &message)
+void GmhDaemon::setError(const QString &message)
 {
     if (m_error != message) {
         m_error = message;
@@ -153,12 +153,12 @@ void FaceLockDaemon::setError(const QString &message)
     }
 }
 
-void FaceLockDaemon::clearError()
+void GmhDaemon::clearError()
 {
     setError(QString());
 }
 
-void FaceLockDaemon::setUnavailable()
+void GmhDaemon::setUnavailable()
 {
     m_available = false;
     m_loading = false;

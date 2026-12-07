@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Description": "Lock the screen when you walk away, using the camera",
+        "Description[nl]": "Vergrendel het scherm als je wegloopt, met de camera",
+        "Icon": "gmh",
+        "Name": "Give me Head",
+        "Name[nl]": "Give me Head"
+    },
+    "X-KDE-Keywords": "gmh,give me head,face,face id,face recognition,camera,webcam,lock,presence,walk away,biometric",
+    "X-KDE-Keywords[nl]": "gmh,give me head,gezicht,face id,gezichtsherkenning,gezichtsvergrendeling,camera,webcam,vergrendelen,weglopen,aanwezigheid,biometrie,vervagen",
+    "X-KDE-System-Settings-Parent-Category": "security-privacy",
+    "X-KDE-Weight": 35
+}

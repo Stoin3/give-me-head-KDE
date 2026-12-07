@@ -28,20 +28,20 @@ RowLayout {
     }
     readonly property string statusText: {
         switch (status) {
-        case "disabled": return i18nc("Face Lock status", "Off")
-        case "offline": return daemon.loading ? i18nc("Face Lock status", "Connecting…") : i18nc("Face Lock status", "Not reachable")
-        case "present": return i18nc("Face Lock status", "Active: you are recognized")
-        case "in-view": return i18nc("Face Lock status", "Active: you are in view, face not visible")
-        case "absent": return i18nc("Face Lock status", "Active: nobody in view")
-        case "unknown": return i18nc("Face Lock status", "Active: unknown face in view")
-        case "faded": return i18nc("Face Lock status", "Screen faded")
-        case "locked": return i18nc("Face Lock status", "Screen locked, camera off")
-        case "paused": return i18nc("Face Lock status", "Paused, camera off")
-        case "camera-busy": return i18nc("Face Lock status", "Waiting for the camera")
-        case "no-faces": return i18nc("Face Lock status", "No face set up yet")
-        case "enrolling": return i18nc("Face Lock status", "Scanning a face")
-        case "starting": return i18nc("Face Lock status", "Starting…")
-        default: return i18nc("Face Lock status", "Active")
+        case "disabled": return i18nc("GMH status", "Off")
+        case "offline": return daemon.loading ? i18nc("GMH status", "Connecting…") : i18nc("GMH status", "Not reachable")
+        case "present": return i18nc("GMH status", "Active: you are recognized")
+        case "in-view": return i18nc("GMH status", "Active: you are in view, face not visible")
+        case "absent": return i18nc("GMH status", "Active: nobody in view")
+        case "unknown": return i18nc("GMH status", "Active: unknown face in view")
+        case "faded": return i18nc("GMH status", "Screen faded")
+        case "locked": return i18nc("GMH status", "Screen locked, camera off")
+        case "paused": return i18nc("GMH status", "Paused, camera off")
+        case "camera-busy": return i18nc("GMH status", "Waiting for the camera")
+        case "no-faces": return i18nc("GMH status", "No face set up yet")
+        case "enrolling": return i18nc("GMH status", "Scanning a face")
+        case "starting": return i18nc("GMH status", "Starting…")
+        default: return i18nc("GMH status", "Active")
         }
     }
 
@@ -72,7 +72,7 @@ RowLayout {
             anchors.centerIn: parent
             width: Kirigami.Units.iconSizes.large
             height: width
-            source: "facelock"
+            source: "gmh"
             opacity: header.on ? 1 : 0.5
             Behavior on opacity { NumberAnimation { duration: Kirigami.Units.longDuration } }
         }
@@ -85,7 +85,7 @@ RowLayout {
         Kirigami.Heading {
             Layout.fillWidth: true
             level: 2
-            text: i18n("Face Lock")
+            text: i18n("Give me Head")
             elide: Text.ElideRight
         }
         RowLayout {
@@ -121,7 +121,7 @@ RowLayout {
         id: master
         checked: settings.enabled
         onToggled: settings.enabled = checked
-        Accessible.name: i18n("Enable Face Lock")
+        Accessible.name: i18n("Enable Give me Head")
         KCM.SettingStateBinding {
             configObject: settings
             settingName: "Enabled"

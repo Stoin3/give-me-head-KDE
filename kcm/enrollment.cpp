@@ -20,9 +20,9 @@
 
 namespace
 {
-const QString Service = QStringLiteral("org.kde.FaceLock");
-const QString Path = QStringLiteral("/org/kde/FaceLock");
-const QString Interface = QStringLiteral("org.kde.FaceLock");
+const QString Service = QStringLiteral("org.kde.GiveMeHead");
+const QString Path = QStringLiteral("/org/kde/GiveMeHead");
+const QString Interface = QStringLiteral("org.kde.GiveMeHead");
 constexpr int MaxPacket = 1 << 20;
 
 void callDaemon(const QString &method)
@@ -73,8 +73,8 @@ void Enrollment::start(const QString &faceId, const QString &name)
         if (reply.isError()) {
             QString message = reply.error().message();
             if (message.isEmpty() || reply.error().type() == QDBusError::ServiceUnknown) {
-                message = i18n("The Face Lock background service is not responding.");
-            } else if (reply.error().name() == QLatin1String("org.kde.FaceLock.Error.Refused")) {
+                message = i18n("The Give me Head background service is not responding.");
+            } else if (reply.error().name() == QLatin1String("org.kde.GiveMeHead.Error.Refused")) {
                 message = i18n("Faces cannot be scanned while the screen is faded or locked.");
             }
             fail(message);
