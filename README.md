@@ -32,6 +32,7 @@ vinden via KRunner en het startmenu ("gezicht", "face id", "camera vergrendelen"
 | Gezichten | Meerdere gezichten. **Verbeteren** voegt een scan toe (met bril, ander licht). |
 | Na | Seconden zonder gezicht voordat er iets gebeurt (1-60, standaard 5). |
 | Ontgrendeld blijven zolang je in beeld bent | Wegkijken, omlaag kijken of opzij leunen telt niet als weg (zie hieronder). Standaard aan. |
+| Waarschuwingsrand | Rode knipperende rand met aftelklok zolang je uit beeld bent (zie hieronder). Standaard uit. |
 | Dan | Meteen vergrendelen, of eerst vervagen (zachte lock) en daarna vergrendelen. |
 | Vergrendelen na | Hoe lang het scherm vervaagd blijft voordat het echt vergrendelt (5-600 s). |
 | Vervaging, donkerte, vervaagduur | Wazig of helemaal donker, hoe donker, en hoe lang de vervaag-animatie duurt. |
@@ -77,6 +78,7 @@ gebruikt.
 | `gmh enroll --face "Naam"` | een bestaand gezicht verbeteren |
 | `gmh run --dry-run` | op de voorgrond, alleen loggen (stop eerst de dienst) |
 | `gmh prototype` | de vervaging 10 s laten zien, zonder echt te locken |
+| `gmh prototype-warning` | de waarschuwingsrand 5 s laten aftellen (`--seconds N`), zonder te locken |
 | `journalctl --user -u gmh -f` | live log |
 
 De dienst heet `gmh.service` (systemd, gebruiker) en is via D-Bus bereikbaar als
@@ -141,6 +143,23 @@ en touchpad opvangt. De laag fadet in en verdwijnt zacht als je terugkomt.
 | Slaapstand of klep dicht | echte lock |
 
 De sterkte van de blur bepaalt KWin (Systeeminstellingen › Bureaubladeffecten › Vervagen).
+
+## Waarschuwingsrand
+
+Met **Rode knipperende rand met aftelklok tonen** verschijnt er, zodra je even uit beeld bent
+(`WarningDelay`, standaard 1 s, tegen flikkeren), op elk scherm een rode rand die knippert.
+Bovenaan in het midden staat hoeveel seconden het nog duurt: "Vergrendelt over 3 s", of
+"Vervaagt over 3 s" met de zachte lock. Kom je terug in beeld, dan is de rand meteen weg.
+
+- Alleen bij "geen gezicht". Bij een onbekend gezicht, tijdens het vervagen, gepauzeerd of
+  vergrendeld is er geen rand.
+- Puur om te zien: geen toetsenbordfocus, klikken gaan erdoorheen, sneltoetsen werken en
+  vensters schuiven niet op.
+- Licht: een klein apart proces (`gmh warning`, zonder OpenCV of GLib) dat alleen bestaat
+  zolang de rand staat. Knipperen is een andere 1×1-buffer aanhangen; de aftelklok wordt
+  alleen opnieuw getekend als het getal verandert.
+- Gaat er iets mis met de rand, dan staat dat in de log en lockt de dienst gewoon op tijd.
+- Ook in `gmh run --dry-run`. Bekijken zonder weg te lopen: `gmh prototype-warning`.
 
 ## Hoe snel lockt hij?
 

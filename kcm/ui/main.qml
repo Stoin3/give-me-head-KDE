@@ -188,6 +188,25 @@ KCM.SimpleKCM {
                 text: i18n("Looking away, looking down or leaning out of view does not count as gone, as long as your head or body stays where you were. Someone else looking at the screen still locks it.")
             }
 
+            QQC2.CheckBox {
+                text: i18n("Show a blinking red border with a countdown before locking")
+                checked: settings.warningBorder
+                onToggled: settings.warningBorder = checked
+                KCM.SettingStateBinding {
+                    configObject: settings
+                    settingName: "WarningBorder"
+                    extraEnabledConditions: root.featureOn
+                }
+            }
+            QQC2.Label {
+                Layout.fillWidth: true
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 20
+                wrapMode: Text.Wrap
+                font: Kirigami.Theme.smallFont
+                color: Kirigami.Theme.disabledTextColor
+                text: i18n("Appears when you have been out of view for a moment and disappears as soon as you are back. Clicks and typing go through it.")
+            }
+
             QQC2.RadioButton {
                 Kirigami.FormData.label: i18n("Then:")
                 text: i18n("Lock the screen immediately")

@@ -194,6 +194,12 @@ msgstr "Ontgrendeld blijven zolang je in beeld bent"
 msgid "Looking away, looking down or leaning out of view does not count as gone, as long as your head or body stays where you were. Someone else looking at the screen still locks it."
 msgstr "Wegkijken, omlaag kijken of even opzij leunen telt niet als weg, zolang je hoofd of lichaam op je plek blijft. Kijkt iemand anders naar het scherm, dan lockt hij nog steeds."
 
+msgid "Show a blinking red border with a countdown before locking"
+msgstr "Rode knipperende rand met aftelklok tonen voordat het scherm vergrendelt"
+
+msgid "Appears when you have been out of view for a moment and disappears as soon as you are back. Clicks and typing go through it."
+msgstr "Verschijnt als je even uit beeld bent en verdwijnt zodra je terug bent. Klikken en typen gaan er gewoon doorheen."
+
 msgctxt "GMH status"
 msgid "Active: you are in view, face not visible"
 msgstr "Actief: je bent in beeld, gezicht niet zichtbaar"

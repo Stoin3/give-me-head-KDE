@@ -136,6 +136,7 @@ class Daemon:
                 self.escalate(f"camera weggevallen: {error}")
                 return
             # Bewust niet locken: bv. een videogesprek gebruikt de camera.
+            self.stop_warning()
             self.policy.reset()
             self.set_state("camera niet beschikbaar", str(error))
             self.schedule(self.config.camera_retry)

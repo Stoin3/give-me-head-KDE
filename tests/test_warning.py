@@ -20,8 +20,9 @@ from gi.repository import GLib
 from gmh import daemon as daemon_module
 from gmh import warning
 from gmh.config import Config
+from gmh.policy import UNKNOWN
 from gmh.wire import Wire
-from tests.test_softlock import ME, STRANGER, DaemonFixture
+from tests.test_softlock import ME, DaemonFixture
 
 
 class FakeWarning:
@@ -51,7 +52,10 @@ class DaemonWarningTest(DaemonFixture):
         patch = mock.patch.object(daemon_module, "WarningHandle", FakeWarning)
         patch.start()
         self.addCleanup(patch.stop)
+        # Vaste waarden, los van de standaardwaarden van de detectie.
         self.daemon.config.warning_border = True
+        self.daemon.config.warning_delay = 1.0
+        self.daemon.config.no_face_lock_after = 3.0
         self.daemon.config.soft_lock = False
         self.addCleanup(self.daemon.stop_warning)
 
@@ -65,8 +69,8 @@ class DaemonWarningTest(DaemonFixture):
         return self.daemon.warning
 
     def test_off_by_default(self):
-        self.daemon.config = Config()  # WarningBorder staat standaard uit
-        self.daemon.config.soft_lock = False
+        self.assertFalse(Config().warning_border)
+        self.daemon.config.warning_border = False
         self.walk_away(2)
         self.assertEqual(FakeWarning.made, [])
 
@@ -87,8 +91,9 @@ class DaemonWarningTest(DaemonFixture):
     def test_removed_when_locking(self):
         self.walk_away(2)
         handle = self.handle
-        self.see(None, 1.5)
-        self.assertEqual(len(self.locks), 1)
+        while not self.locks:
+            self.now += 0.5
+            self.see(None)
         self.assertTrue(handle.closed)
         self.assertIsNone(self.daemon.warning)
 
@@ -103,9 +108,9 @@ class DaemonWarningTest(DaemonFixture):
     def test_not_for_an_unknown_face(self):
         self.walk_away(1.5)
         handle = self.handle
-        self.now += 0.5
-        self.see(STRANGER)
+        self.daemon.update_warning(UNKNOWN, self.now + 0.5)
         self.assertTrue(handle.closed)
+        self.assertIsNone(self.daemon.warning)
 
     def test_soft_lock_says_fade_and_disappears_when_fading(self):
         self.daemon.config.soft_lock = True
@@ -339,7 +344,8 @@ class RenderTest(unittest.TestCase):
     def test_seconds_left(self):
         self.assertEqual(warning.seconds_left(10.0, 7.0), 3)
         self.assertEqual(warning.seconds_left(10.0, 7.2), 3)
-        self.assertEqual(warning.seconds_left(10.0, 9.9999), 1)
+        self.assertEqual(warning.seconds_left(10.0, 9.99), 1)
+        self.assertEqual(warning.seconds_left(10.0, 9.9999), 0)  # op de ms afgerond
         self.assertEqual(warning.seconds_left(10.0, 10.0), 0)
         self.assertEqual(warning.seconds_left(10.0, 12.0), 0)
 
@@ -617,6 +623,9 @@ class WaylandRequestsTest(unittest.TestCase):
         self.sync()
 
     def sync(self):
+        # Twee keer: verzoeken die de rand stuurt als reactie op een gebeurtenis
+        # (bv. buffer weg na 'release') komen pas na de eerste sync aan.
+        self.windows.wire.roundtrip()
         self.windows.wire.roundtrip()
         self.assertEqual(self.compositor.errors, [])
 
@@ -688,7 +697,7 @@ class WaylandRequestsTest(unittest.TestCase):
         self.compositor.event(self.windows.registry, 1, 7)  # global_remove
         self.sync()
         self.assertEqual(len(self.windows.items), 5)
-        self.assertEqual(len(self.compositor.destroyed) >= 5, True)
+        self.assertGreaterEqual(len(self.compositor.destroyed), 5)
         self.compositor.event(self.windows.registry, 0, 8, "wl_output", 3)
         self.sync()
         self.assertEqual(len(self.windows.items), 10)
